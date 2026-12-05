@@ -1,0 +1,262 @@
+"""
+Training / evaluation loop shared by every experiment.
+
+Base recipe (Step 1):
+  * AdamW, no weight decay on biases / norms
+  * linear warm-up + cosine decay, updated every step
+  * cross-entropy with class weights (inverse frequency) and label smoothing
+  * bf16 autocast + channels_last on the GPU, data augmentation on the GPU (src.data.GpuLoader)
+  * model selection on the official validation set (best epoch by accuracy), every epoch logged
+"""
+import json
+import math
+import time
+from dataclasses import dataclass, asdict, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_score, confusion_matrix, f1_score, cohen_kappa_score
+
+from src.config import BINARY_RESULTS_DIR
+from src.data import GpuLoader
+from src.models import create_model, model_data_config, param_groups, count_params, apply_freeze, set_train_mode
+
+
+VRAM_FRACTION = 0.9
+
+
+@dataclass
+class TrainConfig:
+    model: str = "efficientnet_b0"          # key of TIMM_NAMES
+    run_name: str = "run"
+    step: str = "step1"                      # results go to results/binary/<step>/<run_name>/
+    freeze: str = "full"                     # freezing strategy, see src.models.FREEZE_STRATEGIES
+    img_size: int = 224                      # network input resolution
+    cache_size: int = 256                    # side of the cached images (crops / resizes go from here to img_size)
+    variant: str = "pre"                     # input variant: pre / nohair / raw (src.preprocessing)
+    epochs: int = 15
+    batch_size: int = 64
+    accum_steps: int = 1                     # gradient accumulation: the batch is split into accum_steps micro-batches
+                                             # (same effective batch / optimizer steps, less GPU memory)
+    lr: float = 3e-4                         # LR of the head (and backbone if backbone_lr_mult = 1)
+    backbone_lr_mult: float = 1.0
+    weight_decay: float = 0.05
+    warmup_epochs: float = 1.0
+    min_lr_ratio: float = 0.01               # cosine ends at lr * min_lr_ratio
+    label_smoothing: float = 0.1
+    class_weights: bool = True
+    drop_rate: float = 0.2
+    drop_path_rate: float = 0.1
+    aug: dict = field(default_factory=dict)  # overrides of src.data.DEFAULT_AUG
+    storage: str = "cpu"                     # where the uint8 images live: "cpu" (pinned RAM) or "cuda" (only if VRAM is free)
+    channels_last: bool = True
+    compile: bool = False                    # torch.compile needs Triton (not official on Windows)
+    optimizer: str = "adamw"                 # "adamw" or "sgd" (momentum 0.9, Nesterov)
+    mixup_alpha: float = 0.0                 # Beta(alpha, alpha) for mixup; 0 = off
+    cutmix_alpha: float = 0.0                # Beta(alpha, alpha) for cutmix; 0 = off
+    mix_prob: float = 0.0                    # probability of mixing a batch (mixup or cutmix, 50/50 if both on)
+    seed: int = 42
+    save_checkpoint: bool = True
+
+
+def mix_batch(x, y, cfg, rng):
+    """
+    Mixup / CutMix on a GPU batch. Returns (x, y_a, y_b, lam): the loss is lam * CE(y_a) + (1 - lam) * CE(y_b).
+    Mixup blends two images; CutMix pastes a random box of another image (lam = fraction of the original kept).
+    """
+    if cfg.mix_prob <= 0 or rng.random() > cfg.mix_prob or (cfg.mixup_alpha <= 0 and cfg.cutmix_alpha <= 0):
+        return x, y, y, 1.0
+    perm = torch.randperm(x.size(0), device=x.device)
+    use_cutmix = cfg.cutmix_alpha > 0 and (cfg.mixup_alpha <= 0 or rng.random() < 0.5)
+    if use_cutmix:
+        lam = rng.beta(cfg.cutmix_alpha, cfg.cutmix_alpha)
+        H, W = x.shape[2:]
+        rh, rw = int(H * math.sqrt(1 - lam)), int(W * math.sqrt(1 - lam))
+        cy, cx = rng.integers(H), rng.integers(W)
+        y1, y2 = max(cy - rh // 2, 0), min(cy + rh // 2, H)
+        x1, x2 = max(cx - rw // 2, 0), min(cx + rw // 2, W)
+        x = x.clone()
+        x[:, :, y1:y2, x1:x2] = x[perm][:, :, y1:y2, x1:x2]
+        lam = 1 - (y2 - y1) * (x2 - x1) / (H * W)
+    else:
+        lam = rng.beta(cfg.mixup_alpha, cfg.mixup_alpha)
+        x = lam * x + (1 - lam) * x[perm]
+    return x, y, y[perm], float(lam)
+
+
+def set_seed(seed):
+    import random
+    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
+
+
+def setup_cuda():
+    """Fast GPU defaults: TF32 for the remaining fp32 matmuls."""
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    torch.backends.cudnn.benchmark = False   # measured: 82 s of autotuning on EfficientNet for no speed gain
+    # Windows silently spills VRAM over the physical 12 GB into system RAM (~10x slower). Capping PyTorch's allocator
+    # turns that silent slowdown into an explicit out-of-memory error.
+    torch.cuda.set_per_process_memory_fraction(VRAM_FRACTION)
+
+
+def warmup_cosine(total_steps, warmup_steps, min_ratio):
+    def f(step):
+        if step < warmup_steps:
+            return (step + 1) / warmup_steps
+        progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)
+        return min_ratio + (1 - min_ratio) * 0.5 * (1 + math.cos(math.pi * progress))
+    return f
+
+
+def binary_metrics(y_true, prob_pos):
+    """prob_pos = P(others). Positive class (1) = others."""
+    y_pred = (prob_pos >= 0.5).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+    return dict(
+        acc=accuracy_score(y_true, y_pred),
+        bal_acc=balanced_accuracy_score(y_true, y_pred),
+        auc=roc_auc_score(y_true, prob_pos),
+        f1=f1_score(y_true, y_pred),
+        kappa=cohen_kappa_score(y_true, y_pred),
+        sens=tp / (tp + fn),          # recall of "others"
+        spec=tn / (tn + fp),          # recall of "nevus"
+    )
+
+
+@torch.no_grad()
+def predict(model, loader):
+    """Softmax probabilities (N, C) of a whole loader (bf16 autocast)."""
+    model.eval()
+    probs = []
+    for x, _ in loader:
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            logits = model(x)
+        probs.append(logits.float().softmax(1).cpu())
+    return torch.cat(probs).numpy()
+
+
+def train(cfg: TrainConfig, verbose=True):
+    setup_cuda()
+    set_seed(cfg.seed)
+    device = torch.device("cuda")
+    out_dir = Path(BINARY_RESULTS_DIR) / cfg.step / cfg.run_name
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # ---- model ----
+    model = create_model(cfg.model, num_classes=2, drop_rate=cfg.drop_rate, drop_path_rate=cfg.drop_path_rate,
+                         img_size=cfg.img_size)
+    norm = model_data_config(model)
+    frozen_modules = apply_freeze(model, cfg.model, cfg.freeze)
+    model.to(device)
+    if cfg.channels_last:
+        model.to(memory_format=torch.channels_last)
+
+    # ---- data ----
+    data_kw = dict(storage=cfg.storage, channels_last=cfg.channels_last, variant=cfg.variant, cache_size=cfg.cache_size)
+    train_dl = GpuLoader("train", cfg.batch_size, True, cfg.img_size, **norm, aug=cfg.aug, **data_kw)
+    # validation batch scaled down with accumulation: a big eval batch fragments the allocator cache and the next
+    # training epoch can then run out of memory (seen with Swin-T at 384 px)
+    val_dl = GpuLoader("val", 128 // cfg.accum_steps, False, cfg.img_size, **norm, **data_kw)
+    y_val = val_dl.labels
+
+    # ---- loss: class weights = N / (C * N_c) ----
+    weight = None
+    if cfg.class_weights:
+        counts = np.bincount(train_dl.labels, minlength=2)
+        weight = torch.tensor(len(train_dl.labels) / (2 * counts), dtype=torch.float32, device=device)
+    criterion = nn.CrossEntropyLoss(weight=weight, label_smoothing=cfg.label_smoothing)
+
+    # ---- optimizer + schedule ----
+    groups = param_groups(model, cfg.lr, cfg.weight_decay, cfg.backbone_lr_mult)
+    if cfg.optimizer == "adamw":
+        optimizer = torch.optim.AdamW(groups, lr=cfg.lr, betas=(0.9, 0.999), fused=True)
+    elif cfg.optimizer == "sgd":
+        optimizer = torch.optim.SGD(groups, lr=cfg.lr, momentum=0.9, nesterov=True)
+    else:
+        raise ValueError(f"unknown optimizer {cfg.optimizer}")
+    mix_rng = np.random.default_rng(cfg.seed)
+    steps_per_epoch = len(train_dl)
+    total_steps = cfg.epochs * steps_per_epoch
+    scheduler = torch.optim.lr_scheduler.LambdaLR(
+        optimizer, warmup_cosine(total_steps, int(cfg.warmup_epochs * steps_per_epoch), cfg.min_lr_ratio))
+
+    step_fn = torch.compile(model) if cfg.compile else model
+    total_p, trainable_p = count_params(model)
+    if verbose:
+        print(f"[{cfg.run_name}] {cfg.model} | freeze={cfg.freeze} | params {total_p/1e6:.1f}M (trainable {trainable_p/1e6:.1f}M) | "
+              f"{steps_per_epoch} steps/epoch (batch {cfg.batch_size} = {cfg.accum_steps} x {cfg.batch_size // cfg.accum_steps}) | class weights {None if weight is None else weight.tolist()}")
+
+    history, best_acc, best_probs = [], -1.0, None
+    torch.cuda.reset_peak_memory_stats()
+    t_start = time.time()
+    for epoch in range(1, cfg.epochs + 1):
+        set_train_mode(model, frozen_modules)
+        t0 = time.time()
+        loss_sum, n_seen = torch.zeros((), device=device), 0
+        for x, y in train_dl:
+            optimizer.zero_grad(set_to_none=True)
+            loss = 0.0
+            x, ya, yb, lam = mix_batch(x, y, cfg, mix_rng)
+            for xc, yac, ybc in zip(x.chunk(cfg.accum_steps), ya.chunk(cfg.accum_steps), yb.chunk(cfg.accum_steps)):
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    out = step_fn(xc)
+                    loss_c = criterion(out, yac) if lam == 1.0 else lam * criterion(out, yac) + (1 - lam) * criterion(out, ybc)
+                    loss_c = loss_c / cfg.accum_steps
+                loss_c.backward()
+                loss = loss + loss_c.detach()
+            optimizer.step()
+            scheduler.step()
+            loss_sum += loss.detach() * x.size(0)     # stays on GPU: no sync every step
+            n_seen += x.size(0)
+        torch.cuda.synchronize()
+        train_time = time.time() - t0
+
+        probs = predict(model, val_dl)
+        torch.cuda.empty_cache()                  # release the eval activations' cached blocks before training again
+        val_loss = nn.functional.nll_loss(torch.log(torch.from_numpy(probs).clamp_min(1e-7)),
+                                          torch.from_numpy(y_val)).item()
+        m = binary_metrics(y_val, probs[:, 1])
+        row = dict(epoch=epoch, train_loss=(loss_sum / n_seen).item(), val_loss=val_loss, **m,
+                   lr=optimizer.param_groups[0]["lr"], train_time_s=train_time, img_per_s=n_seen / train_time)
+        history.append(row)
+
+        improved = m["acc"] > best_acc
+        if improved:
+            best_acc, best_probs = m["acc"], probs
+            if cfg.save_checkpoint:
+                torch.save(model.state_dict(), out_dir / "best.pt")
+        if verbose:
+            print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | val_loss {val_loss:.4f} | acc {m['acc']:.4f} "
+                  f"| bal_acc {m['bal_acc']:.4f} | auc {m['auc']:.4f} | {row['img_per_s']:.0f} img/s"
+                  f"{' *' if improved else ''}")
+
+    hist = pd.DataFrame(history)
+    hist.to_csv(out_dir / "history.csv", index=False)
+    np.save(out_dir / "val_probs_best.npy", best_probs)
+    np.save(out_dir / "val_probs_last.npy", probs)
+    best = hist.loc[hist.acc.idxmax()]
+    summary = dict(
+        run_name=cfg.run_name, model=cfg.model, freeze=cfg.freeze, lr=cfg.lr,
+        variant=cfg.variant, img_size=cfg.img_size, weight_decay=cfg.weight_decay, accum_steps=cfg.accum_steps,
+        backbone_lr=cfg.lr * cfg.backbone_lr_mult,
+        best_epoch=int(best.epoch), best_acc=best.acc, best_bal_acc=best.bal_acc, best_auc=best.auc,
+        best_kappa=best.kappa, best_sens=best.sens, best_spec=best.spec,
+        last_acc=hist.acc.iloc[-1], last_auc=hist.auc.iloc[-1],
+        params_M=total_p / 1e6, trainable_M=trainable_p / 1e6,
+        img_per_s=hist.img_per_s.iloc[1:].mean() if len(hist) > 1 else hist.img_per_s.iloc[0],
+        total_time_min=(time.time() - t_start) / 60,
+        peak_mem_GB=torch.cuda.max_memory_allocated() / 1e9,
+        config=asdict(cfg),
+    )
+    with open(out_dir / "summary.json", "w") as f:
+        json.dump(summary, f, indent=2, default=float)
+    if verbose:
+        print(f"[{cfg.run_name}] best acc {best.acc:.4f} @ epoch {int(best.epoch)} | "
+              f"{summary['total_time_min']:.1f} min | peak GPU mem {summary['peak_mem_GB']:.1f} GB")
+    train_dl.release(); val_dl.release()
+    del model, optimizer
+    torch.cuda.empty_cache()
+    return summary, hist

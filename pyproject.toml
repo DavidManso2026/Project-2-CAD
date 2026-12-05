@@ -1,0 +1,35 @@
+[project]
+name = "cad-dl"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.7",
+    "torchvision>=0.22",
+    "timm>=1.0",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "matplotlib",
+    "pillow",
+    "opencv-python",
+    "tqdm",
+    "ipykernel",
+    "ipywidgets",
+    "scikit-image>=0.26.0",
+    "joblib>=1.6.0",
+]
+
+# RTX 50xx (Blackwell, sm_120) needs CUDA >= 12.8 wheels
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[dependency-groups]
+dev = [
+    "nbconvert>=7.17.2",
+]

@@ -1,0 +1,41 @@
+"""
+Project-wide paths and constants.  Import from anywhere with:  from src.config import *
+"""
+from pathlib import Path
+
+ROOT_DIR    = Path(__file__).resolve().parent.parent
+DATASET_DIR = ROOT_DIR / "dataset"
+CACHE_DIR   = DATASET_DIR / "cache"          # resized uint8 arrays (.npy), built once
+RESULTS_DIR = ROOT_DIR / "results"
+
+# ---------------------------------------------------------------------------
+# Challenge 1 - Binary (nevus vs others)
+# ---------------------------------------------------------------------------
+BINARY_DIR         = DATASET_DIR / "binary"
+BINARY_PREPROC_DIR = BINARY_DIR / "preprocessed"   # output of Project 1: vignette crop + hair removal + Shades of Gray (450x450 PNG)
+BINARY_GT_CSV = {
+    "train": BINARY_DIR / "train_ground_truth.csv",
+    "val":   BINARY_DIR / "val_ground_truth.csv",
+}
+BINARY_CLASS_FOLDERS = {0: "nevus", 1: "others"}
+BINARY_CLASS_NAMES   = ["nevus", "others"]
+BINARY_RESULTS_DIR   = RESULTS_DIR / "binary"
+
+# Side of the square images stored in the cache. Training crops / resizes from here to the model input (224).
+CACHE_SIZE = 256
+
+# ---------------------------------------------------------------------------
+# Pretrained backbones (timm names, ImageNet weights)
+# ---------------------------------------------------------------------------
+TIMM_NAMES = {
+    # Step 1-2 baselines
+    "efficientnet_b0": "efficientnet_b0.ra_in1k",
+    "vit_s16":         "vit_small_patch16_224.augreg_in21k_ft_in1k",
+    # Step 3 candidates (224 px pretrained weights for all, so no model starts with a resolution advantage)
+    "resnet50":        "resnet50.a1_in1k",
+    "densenet121":     "densenet121.ra_in1k",
+    "efficientnet_b3": "efficientnet_b3.ra2_in1k",
+    "convnext_t":      "convnext_tiny.fb_in22k_ft_in1k",
+    "swin_t":          "swin_tiny_patch4_window7_224.ms_in22k_ft_in1k",
+    "dinov2_s14":      "vit_small_patch14_dinov2.lvd142m",       # self-supervised (LVD-142M), no ImageNet labels
+}

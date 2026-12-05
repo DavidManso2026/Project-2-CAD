@@ -1,0 +1,83 @@
+RESULTADOS - Reto binario (nevus vs others)
+Conjunto: validacion oficial (3796 imagenes)
+Recall others = sensibilidad | Recall nevus = especificidad
+
+====================================================================================================
+CONFIGURACION COMUN (igual en todos los pasos)
+====================================================================================================
+  Optimizador=AdamW | Scheduler=warmup 1 epoca + cosine | Loss=CE + pesos de clase + label smoothing 0.1
+  Regularizacion=dropout 0.2, drop-path 0.1 | Augmentation=crop 0.6-1, flips, rot90, color jitter
+  Seleccion=mejor epoca por accuracy en validacion | Pesos iniciales=ImageNet (timm)
+
+LEYENDA
+  LR=learning rate | WD=weight decay | FT=fine-tuning
+  pre=vineta + quitar pelo + Shades of Gray | nohair=vineta + Shades of Gray | raw=imagen original
+  full=toda la red entrena | full_difflr=toda la red, backbone con LR 10x menor que la cabeza
+
+====================================================================================================
+PASO 1 - Receta base
+  Epocas=15 | Batch=64 | LR=3e-4 (EffNet), 1e-4 (ViT) | WD=0.01 (EffNet), 0.05 (ViT) | Entrada=pre @224 | FT=full
+====================================================================================================
+  EfficientNet-B0                    Acc= 0.8952 | Recall nevus= 0.9021 | Recall others= 0.8879
+  ViT-S/16                           Acc= 0.9036 | Recall nevus= 0.9078 | Recall others= 0.8992
+
+====================================================================================================
+PASO 2 - Estrategias de congelado
+  Epocas=20 | Batch=64 | LR=2 valores por estrategia (en cada linea) | WD=0.01 (EffNet), 0.05 (ViT) | Entrada=pre @224 | FT=varia
+====================================================================================================
+EfficientNet-B0:
+  frozen (lr cabeza 0.001)                         Acc= 0.8272 | Recall nevus= 0.8317 | Recall others= 0.8225
+  frozen (lr cabeza 0.003)                         Acc= 0.8301 | Recall nevus= 0.8343 | Recall others= 0.8257
+  partial_33 (lr cabeza 0.0003)                    Acc= 0.8981 | Recall nevus= 0.9047 | Recall others= 0.8912
+  partial_33 (lr cabeza 0.001)                     Acc= 0.8975 | Recall nevus= 0.9052 | Recall others= 0.8895
+  partial_50 (lr cabeza 0.0003)                    Acc= 0.9023 | Recall nevus= 0.9089 | Recall others= 0.8954
+  partial_50 (lr cabeza 0.001)                     Acc= 0.8983 | Recall nevus= 0.9011 | Recall others= 0.8954
+  full (lr cabeza 0.0001)                          Acc= 0.8904 | Recall nevus= 0.9042 | Recall others= 0.8761
+  full (lr cabeza 0.0003)                          Acc= 0.9009 | Recall nevus= 0.9114 | Recall others= 0.8901
+  full_difflr (lr cabeza 0.001, backbone 0.0001)   Acc= 0.8936 | Recall nevus= 0.9146 | Recall others= 0.8718
+  full_difflr (lr cabeza 0.003, backbone 0.0003)   Acc= 0.9054 | Recall nevus= 0.9099 | Recall others= 0.9008   <-- MEJOR
+
+ViT-S/16:
+  frozen (lr cabeza 0.001)                         Acc= 0.8290 | Recall nevus= 0.8229 | Recall others= 0.8354
+  frozen (lr cabeza 0.003)                         Acc= 0.8277 | Recall nevus= 0.8089 | Recall others= 0.8472
+  partial_33 (lr cabeza 0.0001)                    Acc= 0.8973 | Recall nevus= 0.9063 | Recall others= 0.8879
+  partial_33 (lr cabeza 0.0003)                    Acc= 0.8988 | Recall nevus= 0.9161 | Recall others= 0.8810
+  partial_50 (lr cabeza 0.0001)                    Acc= 0.9007 | Recall nevus= 0.8995 | Recall others= 0.9019
+  partial_50 (lr cabeza 0.0003)                    Acc= 0.9015 | Recall nevus= 0.8975 | Recall others= 0.9056
+  full (lr cabeza 0.0001)                          Acc= 0.9075 | Recall nevus= 0.9120 | Recall others= 0.9029   <-- MEJOR
+  full (lr cabeza 5e-05)                           Acc= 0.9031 | Recall nevus= 0.8985 | Recall others= 0.9078
+  full_difflr (lr cabeza 0.0005, backbone 5e-05)   Acc= 0.9038 | Recall nevus= 0.9254 | Recall others= 0.8815
+  full_difflr (lr cabeza 0.001, backbone 0.0001)   Acc= 0.9075 | Recall nevus= 0.9125 | Recall others= 0.9024   <-- MEJOR
+
+====================================================================================================
+PASO 2b - Preprocesado y resolucion (ViT-S/16)
+  Epocas=20 | Batch=64 | LR=1e-3 cabeza, 1e-4 backbone | WD=0.05 | Entrada=varia | FT=full_difflr
+====================================================================================================
+  A. pre (con quitar pelo) @224      Acc= 0.9075 | Recall nevus= 0.9125 | Recall others= 0.9024
+  B. nohair (sin quitar pelo) @224   Acc= 0.9183 | Recall nevus= 0.9202 | Recall others= 0.9164
+  C. raw (imagen original) @224      Acc= 0.9133 | Recall nevus= 0.9192 | Recall others= 0.9072
+  D. nohair @384                     Acc= 0.9244 | Recall nevus= 0.9208 | Recall others= 0.9282   <-- MEJOR
+
+====================================================================================================
+PASO 3 - Ranking de arquitecturas
+  Epocas=20 | Batch=64 (2x32 en Swin, ConvNeXt, B3, DenseNet) | LR=3e-3/3e-4 (CNN), 1e-3/1e-4 (Transformers, ConvNeXt) | WD=0.01 (CNN), 0.05 (Transf.) | Entrada=nohair @384 | FT=full_difflr
+====================================================================================================
+  1. Swin-T                          Acc= 0.9331 | Recall nevus= 0.9373 | Recall others= 0.9287   <-- MEJOR
+  2. ConvNeXt-T                      Acc= 0.9270 | Recall nevus= 0.9373 | Recall others= 0.9164   <-- top 3
+  3. EfficientNet-B0                 Acc= 0.9244 | Recall nevus= 0.9332 | Recall others= 0.9153   <-- top 3
+  4. ViT-S/16                        Acc= 0.9244 | Recall nevus= 0.9208 | Recall others= 0.9282
+  5. EfficientNet-B3                 Acc= 0.9207 | Recall nevus= 0.9213 | Recall others= 0.9201
+  6. DenseNet-121                    Acc= 0.9117 | Recall nevus= 0.9223 | Recall others= 0.9008
+  7. ResNet-50                       Acc= 0.9023 | Recall nevus= 0.9151 | Recall others= 0.8890
+  8. DINOv2 ViT-S/14                 Acc= 0.8825 | Recall nevus= 0.8897 | Recall others= 0.8751
+
+  Promedio top 3 (Swin+ConvNeXt+B0)  Acc= 0.9418 | Recall nevus= 0.9524 | Recall others= 0.9308
+
+====================================================================================================
+EVOLUCION DEL MEJOR ACCURACY
+====================================================================================================
+  Paso 1   0.9036  (ViT-S/16, pre @224)
+  Paso 2   0.9075  (ViT-S/16, full_difflr)
+  Paso 2b  0.9244  (ViT-S/16, nohair @384)
+  Paso 3   0.9331  (Swin-T, nohair @384)
+  Top 3    0.9418  (promedio de 3 modelos)

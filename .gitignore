@@ -1,0 +1,12 @@
+# Python environment (recreate with: uv sync)
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Dataset and image caches (not distributed; caches are rebuilt by the notebooks)
+dataset/
+
+# Model weights (large) and run logs
+*.pt
+*.log
+results/**/_start_time.txt
