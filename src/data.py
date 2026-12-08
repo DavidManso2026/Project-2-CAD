@@ -87,12 +87,27 @@ def build_cache(split, size=CACHE_SIZE, variant="pre", n_threads=16, overwrite=F
           f"({img_path.stat().st_size / 1e9:.2f} GB)")
 
 
+# "trainval" = train followed by val (final model, Aim D of the statement: merge both sets for the test submission)
+MERGED_SPLITS = {"trainval": ("train", "val")}
+
+
 def load_labels(split, size=CACHE_SIZE, variant="pre"):
+    if split in MERGED_SPLITS:
+        return np.concatenate([load_labels(s, size, variant) for s in MERGED_SPLITS[split]])
     return np.load(cache_paths(split, size, variant=variant)[1])
 
 
 def load_images(split, size=CACHE_SIZE, variant="pre", mmap=True):
     """(N, H, W, 3) uint8. Memory-mapped by default: only the images actually read are loaded."""
+    if split in MERGED_SPLITS:
+        # filled part by part from memory-maps: avoids np.concatenate's temporary second copy (11 GB at 448 px)
+        parts = [load_images(s, size, variant, mmap=True) for s in MERGED_SPLITS[split]]
+        out = np.empty((sum(len(x) for x in parts), *parts[0].shape[1:]), dtype=np.uint8)
+        i = 0
+        for x in parts:
+            out[i:i + len(x)] = x
+            i += len(x)
+        return out
     return np.load(cache_paths(split, size, variant=variant)[0], mmap_mode="r" if mmap else None)
 
 

@@ -1,0 +1,15 @@
+{
+  "method": "average",
+  "models": [
+    "Swin-T",
+    "EffNet-B0@448",
+    "ConvNeXt-T"
+  ],
+  "tta": "D4",
+  "runs": {
+    "Swin-T": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step3\\swin_t",
+    "EffNet-B0@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step4\\efficientnet_b0_F_res448",
+    "ConvNeXt-T": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step3\\convnext_t"
+  },
+  "val_accuracy": 0.9449420442571127
+}

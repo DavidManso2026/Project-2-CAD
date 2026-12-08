@@ -58,6 +58,9 @@ class TrainConfig:
     mixup_alpha: float = 0.0                 # Beta(alpha, alpha) for mixup; 0 = off
     cutmix_alpha: float = 0.0                # Beta(alpha, alpha) for cutmix; 0 = off
     mix_prob: float = 0.0                    # probability of mixing a batch (mixup or cutmix, 50/50 if both on)
+    train_split: str = "train"               # "trainval" for the final model (train + val merged)
+    val_split: str | None = "val"            # None: no validation (final model), the weights of stop_epoch are kept
+    stop_epoch: int | None = None            # stop after this epoch (the LR schedule still spans `epochs`); None = epochs
     seed: int = 42
     save_checkpoint: bool = True
 
@@ -156,11 +159,14 @@ def train(cfg: TrainConfig, verbose=True):
 
     # ---- data ----
     data_kw = dict(storage=cfg.storage, channels_last=cfg.channels_last, variant=cfg.variant, cache_size=cfg.cache_size)
-    train_dl = GpuLoader("train", cfg.batch_size, True, cfg.img_size, **norm, aug=cfg.aug, **data_kw)
+    train_dl = GpuLoader(cfg.train_split, cfg.batch_size, True, cfg.img_size, **norm, aug=cfg.aug, **data_kw)
     # validation batch scaled down with accumulation: a big eval batch fragments the allocator cache and the next
     # training epoch can then run out of memory (seen with Swin-T at 384 px)
-    val_dl = GpuLoader("val", 128 // cfg.accum_steps, False, cfg.img_size, **norm, **data_kw)
-    y_val = val_dl.labels
+    val_dl = None
+    if cfg.val_split:
+        val_dl = GpuLoader(cfg.val_split, 128 // cfg.accum_steps, False, cfg.img_size, **norm, **data_kw)
+        y_val = val_dl.labels
+    last_epoch = cfg.stop_epoch or cfg.epochs
 
     # ---- loss: class weights = N / (C * N_c) ----
     weight = None
@@ -192,7 +198,7 @@ def train(cfg: TrainConfig, verbose=True):
     history, best_acc, best_probs = [], -1.0, None
     torch.cuda.reset_peak_memory_stats()
     t_start = time.time()
-    for epoch in range(1, cfg.epochs + 1):
+    for epoch in range(1, last_epoch + 1):
         set_train_mode(model, frozen_modules)
         t0 = time.time()
         loss_sum, n_seen = torch.zeros((), device=device), 0
@@ -214,6 +220,13 @@ def train(cfg: TrainConfig, verbose=True):
         torch.cuda.synchronize()
         train_time = time.time() - t0
 
+        if val_dl is None:                        # final model: no validation, keep the weights of the last epoch
+            row = dict(epoch=epoch, train_loss=(loss_sum / n_seen).item(), lr=optimizer.param_groups[0]["lr"],
+                       train_time_s=train_time, img_per_s=n_seen / train_time)
+            history.append(row)
+            if verbose:
+                print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | {row['img_per_s']:.0f} img/s")
+            continue
         probs = predict(model, val_dl)
         torch.cuda.empty_cache()                  # release the eval activations' cached blocks before training again
         val_loss = nn.functional.nll_loss(torch.log(torch.from_numpy(probs).clamp_min(1e-7)),
@@ -235,6 +248,22 @@ def train(cfg: TrainConfig, verbose=True):
 
     hist = pd.DataFrame(history)
     hist.to_csv(out_dir / "history.csv", index=False)
+    if val_dl is None:
+        torch.save(model.state_dict(), out_dir / "best.pt")     # "best" = final weights (same file name for loading)
+        summary = dict(run_name=cfg.run_name, model=cfg.model, final_model=True, train_split=cfg.train_split,
+                       n_train=len(train_dl.labels), best_epoch=last_epoch, variant=cfg.variant, img_size=cfg.img_size,
+                       img_per_s=hist.img_per_s.iloc[1:].mean() if len(hist) > 1 else hist.img_per_s.iloc[0],
+                       total_time_min=(time.time() - t_start) / 60,
+                       peak_mem_GB=torch.cuda.max_memory_allocated() / 1e9, config=asdict(cfg))
+        with open(out_dir / "summary.json", "w") as f:
+            json.dump(summary, f, indent=2, default=float)
+        if verbose:
+            print(f"[{cfg.run_name}] final model, {len(train_dl.labels)} training images, stopped at epoch "
+                  f"{last_epoch}/{cfg.epochs} | {summary['total_time_min']:.1f} min")
+        train_dl.release()
+        del model, optimizer
+        torch.cuda.empty_cache()
+        return summary, hist
     np.save(out_dir / "val_probs_best.npy", best_probs)
     np.save(out_dir / "val_probs_last.npy", probs)
     best = hist.loc[hist.acc.idxmax()]
