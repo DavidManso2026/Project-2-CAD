@@ -17,6 +17,8 @@ dependencies = [
     "ipywidgets",
     "scikit-image>=0.26.0",
     "joblib>=1.6.0",
+    "pandas-stubs~=3.1.1",
+    "scipy-stubs~=1.18.1",
 ]
 
 # RTX 50xx (Blackwell, sm_120) needs CUDA >= 12.8 wheels

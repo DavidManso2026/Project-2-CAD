@@ -51,7 +51,10 @@ def binary_file_list(split, variant="pre"):
     src_dir = BINARY_PREPROC_DIR if variant == "pre" else BINARY_DIR
     ext = ".png" if variant == "pre" else ".jpg"
     if split == "test":
-        paths = sorted((src_dir / "test" / "testX").glob(f"*{ext}"))
+        test_dir = BINARY_PREPROC_DIR / "test" if variant == "pre" else BINARY_DIR / "testX"
+        paths = sorted(test_dir.glob(f"*{ext}"))
+        if not paths:
+            raise FileNotFoundError(f"no {ext} test images in {test_dir}")
         return paths, np.full(len(paths), -1, dtype=np.int64), [p.stem + ".jpg" for p in paths]
     gt = pd.read_csv(BINARY_GT_CSV[split])
     paths = [src_dir / split / BINARY_CLASS_FOLDERS[l] / f.replace(".jpg", ext) for f, l in zip(gt.filename, gt.label)]
