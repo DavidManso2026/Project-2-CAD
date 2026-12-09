@@ -8,7 +8,7 @@ xxx00006.jpg,1
 xxx00007.jpg,0
 xxx00008.jpg,1
 xxx00009.jpg,1
-xxx00010.jpg,0
+xxx00010.jpg,1
 xxx00011.jpg,0
 xxx00012.jpg,1
 xxx00013.jpg,1
@@ -20,7 +20,7 @@ xxx00018.jpg,0
 xxx00019.jpg,0
 xxx00020.jpg,1
 xxx00021.jpg,0
-xxx00022.jpg,1
+xxx00022.jpg,0
 xxx00023.jpg,1
 xxx00024.jpg,0
 xxx00025.jpg,1
@@ -85,7 +85,7 @@ xxx00083.jpg,0
 xxx00084.jpg,1
 xxx00085.jpg,0
 xxx00086.jpg,0
-xxx00087.jpg,1
+xxx00087.jpg,0
 xxx00088.jpg,0
 xxx00089.jpg,0
 xxx00090.jpg,0
@@ -95,7 +95,7 @@ xxx00093.jpg,1
 xxx00094.jpg,0
 xxx00095.jpg,1
 xxx00096.jpg,0
-xxx00097.jpg,1
+xxx00097.jpg,0
 xxx00098.jpg,0
 xxx00099.jpg,1
 xxx00100.jpg,1
@@ -166,7 +166,7 @@ xxx00164.jpg,1
 xxx00165.jpg,0
 xxx00166.jpg,0
 xxx00167.jpg,0
-xxx00168.jpg,1
+xxx00168.jpg,0
 xxx00169.jpg,1
 xxx00170.jpg,1
 xxx00171.jpg,1
@@ -206,7 +206,7 @@ xxx00204.jpg,1
 xxx00205.jpg,1
 xxx00206.jpg,1
 xxx00207.jpg,0
-xxx00208.jpg,0
+xxx00208.jpg,1
 xxx00209.jpg,1
 xxx00210.jpg,0
 xxx00211.jpg,1
@@ -294,7 +294,7 @@ xxx00292.jpg,0
 xxx00293.jpg,1
 xxx00294.jpg,1
 xxx00295.jpg,0
-xxx00296.jpg,1
+xxx00296.jpg,0
 xxx00297.jpg,1
 xxx00298.jpg,1
 xxx00299.jpg,0
@@ -304,12 +304,12 @@ xxx00302.jpg,0
 xxx00303.jpg,1
 xxx00304.jpg,1
 xxx00305.jpg,0
-xxx00306.jpg,0
+xxx00306.jpg,1
 xxx00307.jpg,1
 xxx00308.jpg,0
 xxx00309.jpg,0
 xxx00310.jpg,0
-xxx00311.jpg,1
+xxx00311.jpg,0
 xxx00312.jpg,0
 xxx00313.jpg,0
 xxx00314.jpg,0
@@ -372,7 +372,7 @@ xxx00370.jpg,0
 xxx00371.jpg,0
 xxx00372.jpg,0
 xxx00373.jpg,1
-xxx00374.jpg,1
+xxx00374.jpg,0
 xxx00375.jpg,0
 xxx00376.jpg,1
 xxx00377.jpg,0
@@ -488,7 +488,7 @@ xxx00486.jpg,0
 xxx00487.jpg,1
 xxx00488.jpg,1
 xxx00489.jpg,0
-xxx00490.jpg,1
+xxx00490.jpg,0
 xxx00491.jpg,0
 xxx00492.jpg,0
 xxx00493.jpg,0
@@ -530,7 +530,7 @@ xxx00528.jpg,0
 xxx00529.jpg,1
 xxx00530.jpg,0
 xxx00531.jpg,1
-xxx00532.jpg,0
+xxx00532.jpg,1
 xxx00533.jpg,1
 xxx00534.jpg,0
 xxx00535.jpg,1
@@ -624,7 +624,7 @@ xxx00622.jpg,1
 xxx00623.jpg,0
 xxx00624.jpg,0
 xxx00625.jpg,0
-xxx00626.jpg,0
+xxx00626.jpg,1
 xxx00627.jpg,1
 xxx00628.jpg,1
 xxx00629.jpg,0
@@ -639,7 +639,7 @@ xxx00637.jpg,0
 xxx00638.jpg,1
 xxx00639.jpg,1
 xxx00640.jpg,1
-xxx00641.jpg,1
+xxx00641.jpg,0
 xxx00642.jpg,0
 xxx00643.jpg,0
 xxx00644.jpg,0
@@ -691,7 +691,7 @@ xxx00689.jpg,0
 xxx00690.jpg,1
 xxx00691.jpg,0
 xxx00692.jpg,0
-xxx00693.jpg,1
+xxx00693.jpg,0
 xxx00694.jpg,1
 xxx00695.jpg,0
 xxx00696.jpg,1
@@ -699,7 +699,7 @@ xxx00697.jpg,0
 xxx00698.jpg,1
 xxx00699.jpg,1
 xxx00700.jpg,1
-xxx00701.jpg,0
+xxx00701.jpg,1
 xxx00702.jpg,0
 xxx00703.jpg,0
 xxx00704.jpg,1
@@ -769,7 +769,7 @@ xxx00767.jpg,1
 xxx00768.jpg,0
 xxx00769.jpg,0
 xxx00770.jpg,1
-xxx00771.jpg,0
+xxx00771.jpg,1
 xxx00772.jpg,1
 xxx00773.jpg,1
 xxx00774.jpg,0
@@ -807,7 +807,7 @@ xxx00805.jpg,1
 xxx00806.jpg,1
 xxx00807.jpg,1
 xxx00808.jpg,1
-xxx00809.jpg,1
+xxx00809.jpg,0
 xxx00810.jpg,0
 xxx00811.jpg,0
 xxx00812.jpg,1
@@ -890,7 +890,7 @@ xxx00888.jpg,1
 xxx00889.jpg,1
 xxx00890.jpg,1
 xxx00891.jpg,0
-xxx00892.jpg,1
+xxx00892.jpg,0
 xxx00893.jpg,0
 xxx00894.jpg,0
 xxx00895.jpg,0
@@ -955,8 +955,8 @@ xxx00953.jpg,1
 xxx00954.jpg,0
 xxx00955.jpg,0
 xxx00956.jpg,1
-xxx00957.jpg,0
-xxx00958.jpg,1
+xxx00957.jpg,1
+xxx00958.jpg,0
 xxx00959.jpg,0
 xxx00960.jpg,0
 xxx00961.jpg,0
@@ -1115,7 +1115,7 @@ xxx01113.jpg,0
 xxx01114.jpg,1
 xxx01115.jpg,1
 xxx01116.jpg,1
-xxx01117.jpg,0
+xxx01117.jpg,1
 xxx01118.jpg,0
 xxx01119.jpg,1
 xxx01120.jpg,1
@@ -1225,7 +1225,7 @@ xxx01223.jpg,1
 xxx01224.jpg,0
 xxx01225.jpg,0
 xxx01226.jpg,1
-xxx01227.jpg,1
+xxx01227.jpg,0
 xxx01228.jpg,0
 xxx01229.jpg,1
 xxx01230.jpg,1
@@ -1252,7 +1252,7 @@ xxx01250.jpg,0
 xxx01251.jpg,0
 xxx01252.jpg,0
 xxx01253.jpg,0
-xxx01254.jpg,1
+xxx01254.jpg,0
 xxx01255.jpg,1
 xxx01256.jpg,1
 xxx01257.jpg,0
@@ -1293,7 +1293,7 @@ xxx01291.jpg,0
 xxx01292.jpg,1
 xxx01293.jpg,0
 xxx01294.jpg,1
-xxx01295.jpg,0
+xxx01295.jpg,1
 xxx01296.jpg,0
 xxx01297.jpg,1
 xxx01298.jpg,1
@@ -1363,7 +1363,7 @@ xxx01361.jpg,0
 xxx01362.jpg,0
 xxx01363.jpg,0
 xxx01364.jpg,0
-xxx01365.jpg,1
+xxx01365.jpg,0
 xxx01366.jpg,1
 xxx01367.jpg,0
 xxx01368.jpg,0
@@ -1405,7 +1405,7 @@ xxx01403.jpg,1
 xxx01404.jpg,0
 xxx01405.jpg,1
 xxx01406.jpg,0
-xxx01407.jpg,1
+xxx01407.jpg,0
 xxx01408.jpg,0
 xxx01409.jpg,1
 xxx01410.jpg,0
@@ -1426,8 +1426,8 @@ xxx01424.jpg,0
 xxx01425.jpg,0
 xxx01426.jpg,1
 xxx01427.jpg,0
-xxx01428.jpg,0
-xxx01429.jpg,0
+xxx01428.jpg,1
+xxx01429.jpg,1
 xxx01430.jpg,1
 xxx01431.jpg,0
 xxx01432.jpg,1
@@ -1444,7 +1444,7 @@ xxx01442.jpg,1
 xxx01443.jpg,1
 xxx01444.jpg,1
 xxx01445.jpg,1
-xxx01446.jpg,1
+xxx01446.jpg,0
 xxx01447.jpg,1
 xxx01448.jpg,0
 xxx01449.jpg,1
@@ -1452,7 +1452,7 @@ xxx01450.jpg,0
 xxx01451.jpg,1
 xxx01452.jpg,0
 xxx01453.jpg,0
-xxx01454.jpg,1
+xxx01454.jpg,0
 xxx01455.jpg,1
 xxx01456.jpg,0
 xxx01457.jpg,1
@@ -1503,7 +1503,7 @@ xxx01501.jpg,1
 xxx01502.jpg,0
 xxx01503.jpg,0
 xxx01504.jpg,1
-xxx01505.jpg,1
+xxx01505.jpg,0
 xxx01506.jpg,1
 xxx01507.jpg,1
 xxx01508.jpg,0
@@ -1513,7 +1513,7 @@ xxx01511.jpg,0
 xxx01512.jpg,1
 xxx01513.jpg,1
 xxx01514.jpg,1
-xxx01515.jpg,1
+xxx01515.jpg,0
 xxx01516.jpg,1
 xxx01517.jpg,0
 xxx01518.jpg,0
@@ -1651,7 +1651,7 @@ xxx01649.jpg,1
 xxx01650.jpg,1
 xxx01651.jpg,0
 xxx01652.jpg,0
-xxx01653.jpg,1
+xxx01653.jpg,0
 xxx01654.jpg,1
 xxx01655.jpg,1
 xxx01656.jpg,0
@@ -1674,7 +1674,7 @@ xxx01672.jpg,1
 xxx01673.jpg,0
 xxx01674.jpg,0
 xxx01675.jpg,1
-xxx01676.jpg,1
+xxx01676.jpg,0
 xxx01677.jpg,0
 xxx01678.jpg,0
 xxx01679.jpg,0
@@ -1702,7 +1702,7 @@ xxx01700.jpg,0
 xxx01701.jpg,1
 xxx01702.jpg,1
 xxx01703.jpg,1
-xxx01704.jpg,0
+xxx01704.jpg,1
 xxx01705.jpg,1
 xxx01706.jpg,0
 xxx01707.jpg,0
@@ -1711,9 +1711,9 @@ xxx01709.jpg,1
 xxx01710.jpg,1
 xxx01711.jpg,0
 xxx01712.jpg,1
-xxx01713.jpg,1
+xxx01713.jpg,0
 xxx01714.jpg,0
-xxx01715.jpg,1
+xxx01715.jpg,0
 xxx01716.jpg,0
 xxx01717.jpg,0
 xxx01718.jpg,1
@@ -1741,7 +1741,7 @@ xxx01739.jpg,1
 xxx01740.jpg,1
 xxx01741.jpg,0
 xxx01742.jpg,0
-xxx01743.jpg,0
+xxx01743.jpg,1
 xxx01744.jpg,0
 xxx01745.jpg,1
 xxx01746.jpg,0
@@ -1844,7 +1844,7 @@ xxx01842.jpg,1
 xxx01843.jpg,1
 xxx01844.jpg,0
 xxx01845.jpg,0
-xxx01846.jpg,1
+xxx01846.jpg,0
 xxx01847.jpg,0
 xxx01848.jpg,0
 xxx01849.jpg,1
@@ -1883,7 +1883,7 @@ xxx01881.jpg,0
 xxx01882.jpg,0
 xxx01883.jpg,1
 xxx01884.jpg,0
-xxx01885.jpg,1
+xxx01885.jpg,0
 xxx01886.jpg,0
 xxx01887.jpg,0
 xxx01888.jpg,0
@@ -1939,7 +1939,7 @@ xxx01937.jpg,0
 xxx01938.jpg,0
 xxx01939.jpg,1
 xxx01940.jpg,1
-xxx01941.jpg,1
+xxx01941.jpg,0
 xxx01942.jpg,1
 xxx01943.jpg,1
 xxx01944.jpg,1
@@ -2031,7 +2031,7 @@ xxx02029.jpg,0
 xxx02030.jpg,1
 xxx02031.jpg,0
 xxx02032.jpg,1
-xxx02033.jpg,0
+xxx02033.jpg,1
 xxx02034.jpg,1
 xxx02035.jpg,0
 xxx02036.jpg,0
@@ -2044,7 +2044,7 @@ xxx02042.jpg,0
 xxx02043.jpg,0
 xxx02044.jpg,0
 xxx02045.jpg,0
-xxx02046.jpg,1
+xxx02046.jpg,0
 xxx02047.jpg,1
 xxx02048.jpg,1
 xxx02049.jpg,0
@@ -2154,13 +2154,13 @@ xxx02152.jpg,1
 xxx02153.jpg,1
 xxx02154.jpg,0
 xxx02155.jpg,0
-xxx02156.jpg,1
+xxx02156.jpg,0
 xxx02157.jpg,0
 xxx02158.jpg,0
 xxx02159.jpg,0
 xxx02160.jpg,0
 xxx02161.jpg,1
-xxx02162.jpg,0
+xxx02162.jpg,1
 xxx02163.jpg,1
 xxx02164.jpg,0
 xxx02165.jpg,1
@@ -2244,7 +2244,7 @@ xxx02242.jpg,0
 xxx02243.jpg,1
 xxx02244.jpg,1
 xxx02245.jpg,1
-xxx02246.jpg,1
+xxx02246.jpg,0
 xxx02247.jpg,1
 xxx02248.jpg,1
 xxx02249.jpg,0
@@ -2381,8 +2381,8 @@ xxx02379.jpg,0
 xxx02380.jpg,0
 xxx02381.jpg,0
 xxx02382.jpg,0
-xxx02383.jpg,1
-xxx02384.jpg,1
+xxx02383.jpg,0
+xxx02384.jpg,0
 xxx02385.jpg,0
 xxx02386.jpg,0
 xxx02387.jpg,1
@@ -2461,7 +2461,7 @@ xxx02459.jpg,0
 xxx02460.jpg,0
 xxx02461.jpg,1
 xxx02462.jpg,0
-xxx02463.jpg,1
+xxx02463.jpg,0
 xxx02464.jpg,1
 xxx02465.jpg,0
 xxx02466.jpg,0
@@ -2550,7 +2550,7 @@ xxx02548.jpg,0
 xxx02549.jpg,0
 xxx02550.jpg,1
 xxx02551.jpg,0
-xxx02552.jpg,1
+xxx02552.jpg,0
 xxx02553.jpg,1
 xxx02554.jpg,0
 xxx02555.jpg,0
@@ -2575,7 +2575,7 @@ xxx02573.jpg,1
 xxx02574.jpg,1
 xxx02575.jpg,1
 xxx02576.jpg,1
-xxx02577.jpg,0
+xxx02577.jpg,1
 xxx02578.jpg,0
 xxx02579.jpg,1
 xxx02580.jpg,0
@@ -2640,7 +2640,7 @@ xxx02638.jpg,0
 xxx02639.jpg,1
 xxx02640.jpg,0
 xxx02641.jpg,0
-xxx02642.jpg,1
+xxx02642.jpg,0
 xxx02643.jpg,1
 xxx02644.jpg,1
 xxx02645.jpg,1
@@ -2652,7 +2652,7 @@ xxx02650.jpg,1
 xxx02651.jpg,1
 xxx02652.jpg,1
 xxx02653.jpg,1
-xxx02654.jpg,1
+xxx02654.jpg,0
 xxx02655.jpg,0
 xxx02656.jpg,1
 xxx02657.jpg,0
@@ -2763,7 +2763,7 @@ xxx02761.jpg,0
 xxx02762.jpg,1
 xxx02763.jpg,0
 xxx02764.jpg,0
-xxx02765.jpg,1
+xxx02765.jpg,0
 xxx02766.jpg,1
 xxx02767.jpg,1
 xxx02768.jpg,1
@@ -3013,7 +3013,7 @@ xxx03011.jpg,0
 xxx03012.jpg,0
 xxx03013.jpg,0
 xxx03014.jpg,0
-xxx03015.jpg,1
+xxx03015.jpg,0
 xxx03016.jpg,0
 xxx03017.jpg,1
 xxx03018.jpg,1
@@ -3035,7 +3035,7 @@ xxx03033.jpg,1
 xxx03034.jpg,1
 xxx03035.jpg,0
 xxx03036.jpg,0
-xxx03037.jpg,1
+xxx03037.jpg,0
 xxx03038.jpg,1
 xxx03039.jpg,0
 xxx03040.jpg,0
@@ -3043,7 +3043,7 @@ xxx03041.jpg,1
 xxx03042.jpg,1
 xxx03043.jpg,0
 xxx03044.jpg,0
-xxx03045.jpg,1
+xxx03045.jpg,0
 xxx03046.jpg,0
 xxx03047.jpg,1
 xxx03048.jpg,1
@@ -3177,7 +3177,7 @@ xxx03175.jpg,0
 xxx03176.jpg,1
 xxx03177.jpg,0
 xxx03178.jpg,0
-xxx03179.jpg,1
+xxx03179.jpg,0
 xxx03180.jpg,1
 xxx03181.jpg,1
 xxx03182.jpg,1
@@ -3298,7 +3298,7 @@ xxx03296.jpg,1
 xxx03297.jpg,0
 xxx03298.jpg,0
 xxx03299.jpg,1
-xxx03300.jpg,1
+xxx03300.jpg,0
 xxx03301.jpg,1
 xxx03302.jpg,0
 xxx03303.jpg,1
@@ -3357,7 +3357,7 @@ xxx03355.jpg,0
 xxx03356.jpg,0
 xxx03357.jpg,1
 xxx03358.jpg,0
-xxx03359.jpg,0
+xxx03359.jpg,1
 xxx03360.jpg,1
 xxx03361.jpg,1
 xxx03362.jpg,0
@@ -3416,7 +3416,7 @@ xxx03414.jpg,0
 xxx03415.jpg,1
 xxx03416.jpg,1
 xxx03417.jpg,0
-xxx03418.jpg,1
+xxx03418.jpg,0
 xxx03419.jpg,0
 xxx03420.jpg,0
 xxx03421.jpg,1
@@ -3432,7 +3432,7 @@ xxx03430.jpg,1
 xxx03431.jpg,0
 xxx03432.jpg,1
 xxx03433.jpg,1
-xxx03434.jpg,1
+xxx03434.jpg,0
 xxx03435.jpg,1
 xxx03436.jpg,1
 xxx03437.jpg,1
@@ -3507,7 +3507,7 @@ xxx03505.jpg,1
 xxx03506.jpg,0
 xxx03507.jpg,0
 xxx03508.jpg,0
-xxx03509.jpg,0
+xxx03509.jpg,1
 xxx03510.jpg,0
 xxx03511.jpg,0
 xxx03512.jpg,1
@@ -3521,7 +3521,7 @@ xxx03519.jpg,1
 xxx03520.jpg,0
 xxx03521.jpg,0
 xxx03522.jpg,0
-xxx03523.jpg,1
+xxx03523.jpg,0
 xxx03524.jpg,0
 xxx03525.jpg,0
 xxx03526.jpg,0
@@ -3529,7 +3529,7 @@ xxx03527.jpg,1
 xxx03528.jpg,0
 xxx03529.jpg,1
 xxx03530.jpg,0
-xxx03531.jpg,0
+xxx03531.jpg,1
 xxx03532.jpg,1
 xxx03533.jpg,1
 xxx03534.jpg,0
@@ -3589,7 +3589,7 @@ xxx03587.jpg,0
 xxx03588.jpg,1
 xxx03589.jpg,0
 xxx03590.jpg,0
-xxx03591.jpg,1
+xxx03591.jpg,0
 xxx03592.jpg,0
 xxx03593.jpg,0
 xxx03594.jpg,1
@@ -3732,7 +3732,7 @@ xxx03730.jpg,0
 xxx03731.jpg,1
 xxx03732.jpg,1
 xxx03733.jpg,1
-xxx03734.jpg,1
+xxx03734.jpg,0
 xxx03735.jpg,1
 xxx03736.jpg,1
 xxx03737.jpg,1
@@ -3807,7 +3807,7 @@ xxx03805.jpg,1
 xxx03806.jpg,0
 xxx03807.jpg,0
 xxx03808.jpg,0
-xxx03809.jpg,1
+xxx03809.jpg,0
 xxx03810.jpg,0
 xxx03811.jpg,0
 xxx03812.jpg,1
@@ -3827,7 +3827,7 @@ xxx03825.jpg,0
 xxx03826.jpg,1
 xxx03827.jpg,0
 xxx03828.jpg,1
-xxx03829.jpg,1
+xxx03829.jpg,0
 xxx03830.jpg,1
 xxx03831.jpg,0
 xxx03832.jpg,1
@@ -3921,7 +3921,7 @@ xxx03919.jpg,1
 xxx03920.jpg,1
 xxx03921.jpg,1
 xxx03922.jpg,1
-xxx03923.jpg,1
+xxx03923.jpg,0
 xxx03924.jpg,1
 xxx03925.jpg,0
 xxx03926.jpg,1
@@ -3933,7 +3933,7 @@ xxx03931.jpg,1
 xxx03932.jpg,0
 xxx03933.jpg,1
 xxx03934.jpg,1
-xxx03935.jpg,1
+xxx03935.jpg,0
 xxx03936.jpg,1
 xxx03937.jpg,1
 xxx03938.jpg,0
@@ -4046,7 +4046,7 @@ xxx04044.jpg,0
 xxx04045.jpg,0
 xxx04046.jpg,0
 xxx04047.jpg,1
-xxx04048.jpg,1
+xxx04048.jpg,0
 xxx04049.jpg,0
 xxx04050.jpg,1
 xxx04051.jpg,0
@@ -4315,7 +4315,7 @@ xxx04313.jpg,0
 xxx04314.jpg,0
 xxx04315.jpg,0
 xxx04316.jpg,1
-xxx04317.jpg,1
+xxx04317.jpg,0
 xxx04318.jpg,0
 xxx04319.jpg,0
 xxx04320.jpg,1
@@ -4404,7 +4404,7 @@ xxx04402.jpg,1
 xxx04403.jpg,1
 xxx04404.jpg,1
 xxx04405.jpg,0
-xxx04406.jpg,1
+xxx04406.jpg,0
 xxx04407.jpg,1
 xxx04408.jpg,1
 xxx04409.jpg,1
@@ -4463,14 +4463,14 @@ xxx04461.jpg,0
 xxx04462.jpg,1
 xxx04463.jpg,0
 xxx04464.jpg,0
-xxx04465.jpg,0
+xxx04465.jpg,1
 xxx04466.jpg,1
 xxx04467.jpg,0
 xxx04468.jpg,0
 xxx04469.jpg,1
 xxx04470.jpg,0
 xxx04471.jpg,0
-xxx04472.jpg,0
+xxx04472.jpg,1
 xxx04473.jpg,1
 xxx04474.jpg,1
 xxx04475.jpg,0
@@ -4613,7 +4613,7 @@ xxx04611.jpg,0
 xxx04612.jpg,0
 xxx04613.jpg,0
 xxx04614.jpg,1
-xxx04615.jpg,1
+xxx04615.jpg,0
 xxx04616.jpg,1
 xxx04617.jpg,1
 xxx04618.jpg,1
@@ -4716,13 +4716,13 @@ xxx04714.jpg,1
 xxx04715.jpg,0
 xxx04716.jpg,1
 xxx04717.jpg,0
-xxx04718.jpg,1
+xxx04718.jpg,0
 xxx04719.jpg,0
 xxx04720.jpg,1
 xxx04721.jpg,1
 xxx04722.jpg,0
 xxx04723.jpg,0
-xxx04724.jpg,1
+xxx04724.jpg,0
 xxx04725.jpg,1
 xxx04726.jpg,1
 xxx04727.jpg,1
@@ -4765,7 +4765,7 @@ xxx04763.jpg,0
 xxx04764.jpg,0
 xxx04765.jpg,1
 xxx04766.jpg,0
-xxx04767.jpg,1
+xxx04767.jpg,0
 xxx04768.jpg,0
 xxx04769.jpg,0
 xxx04770.jpg,0
@@ -4816,7 +4816,7 @@ xxx04814.jpg,0
 xxx04815.jpg,1
 xxx04816.jpg,1
 xxx04817.jpg,1
-xxx04818.jpg,1
+xxx04818.jpg,0
 xxx04819.jpg,1
 xxx04820.jpg,1
 xxx04821.jpg,0
@@ -4926,7 +4926,7 @@ xxx04924.jpg,1
 xxx04925.jpg,0
 xxx04926.jpg,0
 xxx04927.jpg,1
-xxx04928.jpg,1
+xxx04928.jpg,0
 xxx04929.jpg,1
 xxx04930.jpg,1
 xxx04931.jpg,1
@@ -4990,9 +4990,9 @@ xxx04988.jpg,0
 xxx04989.jpg,1
 xxx04990.jpg,0
 xxx04991.jpg,0
-xxx04992.jpg,0
+xxx04992.jpg,1
 xxx04993.jpg,0
-xxx04994.jpg,1
+xxx04994.jpg,0
 xxx04995.jpg,0
 xxx04996.jpg,1
 xxx04997.jpg,0
@@ -5035,7 +5035,7 @@ xxx05033.jpg,0
 xxx05034.jpg,0
 xxx05035.jpg,0
 xxx05036.jpg,1
-xxx05037.jpg,1
+xxx05037.jpg,0
 xxx05038.jpg,1
 xxx05039.jpg,1
 xxx05040.jpg,1
@@ -5144,7 +5144,7 @@ xxx05142.jpg,1
 xxx05143.jpg,0
 xxx05144.jpg,0
 xxx05145.jpg,1
-xxx05146.jpg,0
+xxx05146.jpg,1
 xxx05147.jpg,0
 xxx05148.jpg,0
 xxx05149.jpg,0
@@ -5195,7 +5195,7 @@ xxx05193.jpg,0
 xxx05194.jpg,1
 xxx05195.jpg,0
 xxx05196.jpg,1
-xxx05197.jpg,1
+xxx05197.jpg,0
 xxx05198.jpg,1
 xxx05199.jpg,0
 xxx05200.jpg,0
@@ -5293,7 +5293,7 @@ xxx05291.jpg,0
 xxx05292.jpg,0
 xxx05293.jpg,1
 xxx05294.jpg,0
-xxx05295.jpg,1
+xxx05295.jpg,0
 xxx05296.jpg,1
 xxx05297.jpg,0
 xxx05298.jpg,1
@@ -5315,7 +5315,7 @@ xxx05313.jpg,1
 xxx05314.jpg,1
 xxx05315.jpg,0
 xxx05316.jpg,1
-xxx05317.jpg,1
+xxx05317.jpg,0
 xxx05318.jpg,1
 xxx05319.jpg,0
 xxx05320.jpg,1
@@ -5482,7 +5482,7 @@ xxx05480.jpg,1
 xxx05481.jpg,1
 xxx05482.jpg,0
 xxx05483.jpg,0
-xxx05484.jpg,0
+xxx05484.jpg,1
 xxx05485.jpg,0
 xxx05486.jpg,1
 xxx05487.jpg,1
@@ -5532,7 +5532,7 @@ xxx05530.jpg,0
 xxx05531.jpg,1
 xxx05532.jpg,1
 xxx05533.jpg,1
-xxx05534.jpg,1
+xxx05534.jpg,0
 xxx05535.jpg,1
 xxx05536.jpg,0
 xxx05537.jpg,1
@@ -5552,7 +5552,7 @@ xxx05550.jpg,0
 xxx05551.jpg,0
 xxx05552.jpg,0
 xxx05553.jpg,1
-xxx05554.jpg,1
+xxx05554.jpg,0
 xxx05555.jpg,0
 xxx05556.jpg,1
 xxx05557.jpg,1
@@ -5596,7 +5596,7 @@ xxx05594.jpg,0
 xxx05595.jpg,0
 xxx05596.jpg,1
 xxx05597.jpg,1
-xxx05598.jpg,0
+xxx05598.jpg,1
 xxx05599.jpg,0
 xxx05600.jpg,1
 xxx05601.jpg,1
@@ -5615,7 +5615,7 @@ xxx05613.jpg,0
 xxx05614.jpg,0
 xxx05615.jpg,1
 xxx05616.jpg,1
-xxx05617.jpg,0
+xxx05617.jpg,1
 xxx05618.jpg,0
 xxx05619.jpg,0
 xxx05620.jpg,0
@@ -5747,7 +5747,7 @@ xxx05745.jpg,0
 xxx05746.jpg,1
 xxx05747.jpg,1
 xxx05748.jpg,0
-xxx05749.jpg,1
+xxx05749.jpg,0
 xxx05750.jpg,1
 xxx05751.jpg,1
 xxx05752.jpg,1
@@ -5862,7 +5862,7 @@ xxx05860.jpg,0
 xxx05861.jpg,0
 xxx05862.jpg,0
 xxx05863.jpg,1
-xxx05864.jpg,1
+xxx05864.jpg,0
 xxx05865.jpg,1
 xxx05866.jpg,1
 xxx05867.jpg,0
@@ -5930,7 +5930,7 @@ xxx05928.jpg,1
 xxx05929.jpg,1
 xxx05930.jpg,1
 xxx05931.jpg,0
-xxx05932.jpg,1
+xxx05932.jpg,0
 xxx05933.jpg,0
 xxx05934.jpg,1
 xxx05935.jpg,1
@@ -5940,7 +5940,7 @@ xxx05938.jpg,1
 xxx05939.jpg,1
 xxx05940.jpg,1
 xxx05941.jpg,1
-xxx05942.jpg,1
+xxx05942.jpg,0
 xxx05943.jpg,1
 xxx05944.jpg,1
 xxx05945.jpg,0
@@ -6006,7 +6006,7 @@ xxx06004.jpg,0
 xxx06005.jpg,1
 xxx06006.jpg,1
 xxx06007.jpg,0
-xxx06008.jpg,0
+xxx06008.jpg,1
 xxx06009.jpg,1
 xxx06010.jpg,0
 xxx06011.jpg,0
@@ -6096,7 +6096,7 @@ xxx06094.jpg,0
 xxx06095.jpg,0
 xxx06096.jpg,1
 xxx06097.jpg,0
-xxx06098.jpg,0
+xxx06098.jpg,1
 xxx06099.jpg,0
 xxx06100.jpg,0
 xxx06101.jpg,1
@@ -6107,7 +6107,7 @@ xxx06105.jpg,0
 xxx06106.jpg,0
 xxx06107.jpg,1
 xxx06108.jpg,0
-xxx06109.jpg,1
+xxx06109.jpg,0
 xxx06110.jpg,0
 xxx06111.jpg,0
 xxx06112.jpg,0
@@ -6164,7 +6164,7 @@ xxx06162.jpg,0
 xxx06163.jpg,0
 xxx06164.jpg,1
 xxx06165.jpg,0
-xxx06166.jpg,1
+xxx06166.jpg,0
 xxx06167.jpg,1
 xxx06168.jpg,1
 xxx06169.jpg,0
@@ -6260,12 +6260,12 @@ xxx06258.jpg,0
 xxx06259.jpg,1
 xxx06260.jpg,1
 xxx06261.jpg,1
-xxx06262.jpg,0
+xxx06262.jpg,1
 xxx06263.jpg,0
 xxx06264.jpg,1
 xxx06265.jpg,0
 xxx06266.jpg,1
-xxx06267.jpg,1
+xxx06267.jpg,0
 xxx06268.jpg,1
 xxx06269.jpg,0
 xxx06270.jpg,1
@@ -6300,7 +6300,7 @@ xxx06298.jpg,1
 xxx06299.jpg,1
 xxx06300.jpg,1
 xxx06301.jpg,0
-xxx06302.jpg,0
+xxx06302.jpg,1
 xxx06303.jpg,0
 xxx06304.jpg,0
 xxx06305.jpg,0
@@ -6316,7 +6316,7 @@ xxx06314.jpg,0
 xxx06315.jpg,0
 xxx06316.jpg,1
 xxx06317.jpg,0
-xxx06318.jpg,0
+xxx06318.jpg,1
 xxx06319.jpg,1
 xxx06320.jpg,1
 xxx06321.jpg,1

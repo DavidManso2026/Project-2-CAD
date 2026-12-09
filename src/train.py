@@ -202,6 +202,7 @@ def train(cfg: TrainConfig, verbose=True):
         set_train_mode(model, frozen_modules)
         t0 = time.time()
         loss_sum, n_seen = torch.zeros((), device=device), 0
+        n_correct = torch.zeros((), device=device)   # running train accuracy (augmented images, model in train mode)
         for x, y in train_dl:
             optimizer.zero_grad(set_to_none=True)
             loss = 0.0
@@ -213,6 +214,8 @@ def train(cfg: TrainConfig, verbose=True):
                     loss_c = loss_c / cfg.accum_steps
                 loss_c.backward()
                 loss = loss + loss_c.detach()
+                # with mixup / cutmix the target is the label that dominates the mixed image
+                n_correct += (out.detach().argmax(1) == (yac if lam >= 0.5 else ybc)).sum()
             optimizer.step()
             scheduler.step()
             loss_sum += loss.detach() * x.size(0)     # stays on GPU: no sync every step
@@ -221,20 +224,24 @@ def train(cfg: TrainConfig, verbose=True):
         train_time = time.time() - t0
 
         if val_dl is None:                        # final model: no validation, keep the weights of the last epoch
-            row = dict(epoch=epoch, train_loss=(loss_sum / n_seen).item(), lr=optimizer.param_groups[0]["lr"],
-                       train_time_s=train_time, img_per_s=n_seen / train_time)
+            row = dict(epoch=epoch, train_loss=(loss_sum / n_seen).item(), train_acc=(n_correct / n_seen).item(),
+                       lr=optimizer.param_groups[0]["lr"], train_time_s=train_time, img_per_s=n_seen / train_time)
             history.append(row)
+            pd.DataFrame(history).to_csv(out_dir / "history.csv", index=False)   # written every epoch (progress)
             if verbose:
-                print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | {row['img_per_s']:.0f} img/s")
+                print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | train_acc {row['train_acc']:.4f} | "
+                      f"{row['img_per_s']:.0f} img/s")
             continue
         probs = predict(model, val_dl)
         torch.cuda.empty_cache()                  # release the eval activations' cached blocks before training again
         val_loss = nn.functional.nll_loss(torch.log(torch.from_numpy(probs).clamp_min(1e-7)),
                                           torch.from_numpy(y_val)).item()
         m = binary_metrics(y_val, probs[:, 1])
-        row = dict(epoch=epoch, train_loss=(loss_sum / n_seen).item(), val_loss=val_loss, **m,
+        row = dict(epoch=epoch, train_loss=(loss_sum / n_seen).item(), train_acc=(n_correct / n_seen).item(),
+                   val_loss=val_loss, **m,
                    lr=optimizer.param_groups[0]["lr"], train_time_s=train_time, img_per_s=n_seen / train_time)
         history.append(row)
+        pd.DataFrame(history).to_csv(out_dir / "history.csv", index=False)       # written every epoch (progress)
 
         improved = m["acc"] > best_acc
         if improved:
@@ -242,7 +249,8 @@ def train(cfg: TrainConfig, verbose=True):
             if cfg.save_checkpoint:
                 torch.save(model.state_dict(), out_dir / "best.pt")
         if verbose:
-            print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | val_loss {val_loss:.4f} | acc {m['acc']:.4f} "
+            print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | train_acc {row['train_acc']:.4f} | "
+                  f"val_loss {val_loss:.4f} | acc {m['acc']:.4f} "
                   f"| bal_acc {m['bal_acc']:.4f} | auc {m['auc']:.4f} | {row['img_per_s']:.0f} img/s"
                   f"{' *' if improved else ''}")
 

@@ -19,9 +19,9 @@
   "last_auc": 0.9669308294331377,
   "params_M": 4.01011,
   "trainable_M": 4.01011,
-  "img_per_s": 288.2833483913795,
-  "total_time_min": 19.163099467754364,
-  "peak_mem_GB": 8.555405312,
+  "img_per_s": 284.66107831938314,
+  "total_time_min": 19.50159644683202,
+  "peak_mem_GB": 8.555406336,
   "config": {
     "model": "efficientnet_b0",
     "run_name": "efficientnet_b0",
@@ -46,6 +46,13 @@
     "storage": "cpu",
     "channels_last": true,
     "compile": false,
+    "optimizer": "adamw",
+    "mixup_alpha": 0.0,
+    "cutmix_alpha": 0.0,
+    "mix_prob": 0.0,
+    "train_split": "train",
+    "val_split": "val",
+    "stop_epoch": null,
     "seed": 42,
     "save_checkpoint": true
   }

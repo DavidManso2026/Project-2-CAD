@@ -19,9 +19,9 @@
   "last_auc": 0.9746510649582167,
   "params_M": 27.570572,
   "trainable_M": 27.570572,
-  "img_per_s": 105.17991478653474,
-  "total_time_min": 52.48823098341624,
-  "peak_mem_GB": 9.687419904,
+  "img_per_s": 99.69382813903358,
+  "total_time_min": 55.57807075579961,
+  "peak_mem_GB": 9.685061632,
   "config": {
     "model": "swin_t",
     "run_name": "swin_t",
@@ -46,6 +46,13 @@
     "storage": "cpu",
     "channels_last": true,
     "compile": false,
+    "optimizer": "adamw",
+    "mixup_alpha": 0.0,
+    "cutmix_alpha": 0.0,
+    "mix_prob": 0.0,
+    "train_split": "train",
+    "val_split": "val",
+    "stop_epoch": null,
     "seed": 42,
     "save_checkpoint": true
   }

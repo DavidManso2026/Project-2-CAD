@@ -19,9 +19,9 @@
   "last_auc": 0.9673101353255685,
   "params_M": 27.821666,
   "trainable_M": 27.821666,
-  "img_per_s": 184.3697006694637,
-  "total_time_min": 29.958790683746336,
-  "peak_mem_GB": 6.551860736,
+  "img_per_s": 167.66804480266427,
+  "total_time_min": 32.98990400632223,
+  "peak_mem_GB": 6.551599616,
   "config": {
     "model": "convnext_t",
     "run_name": "convnext_t",
@@ -46,6 +46,13 @@
     "storage": "cpu",
     "channels_last": true,
     "compile": false,
+    "optimizer": "adamw",
+    "mixup_alpha": 0.0,
+    "cutmix_alpha": 0.0,
+    "mix_prob": 0.0,
+    "train_split": "train",
+    "val_split": "val",
+    "stop_epoch": null,
     "seed": 42,
     "save_checkpoint": true
   }
