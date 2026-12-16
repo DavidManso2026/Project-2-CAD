@@ -90,8 +90,36 @@ def build_cache(split, size=CACHE_SIZE, variant="pre", n_threads=16, overwrite=F
 # "trainval" = train followed by val (final model, Aim D of the statement: merge both sets for the test submission)
 MERGED_SPLITS = {"trainval": ("train", "val")}
 
+# 5-fold cross-validation on train + val (Step 5, section 7): "trainval_cv5_f{k}_train" / "trainval_cv5_f{k}_val",
+# k = 0..4. Stratified by label, fixed seed: the folds are the same in every run.
+CV_PREFIX, CV_FOLDS, CV_SEED = "trainval_cv5_f", 5, 0
+
+
+def trainval_labels():
+    """Labels of train + val in cache order (the order of the ground-truth CSVs)."""
+    return np.concatenate([pd.read_csv(BINARY_GT_CSV[s]).label.to_numpy(np.int64) for s in MERGED_SPLITS["trainval"]])
+
+
+def cv_fold_indices(k, n_folds=CV_FOLDS, seed=CV_SEED):
+    """(train_idx, val_idx) of fold k, as sorted positions inside trainval."""
+    from sklearn.model_selection import StratifiedKFold
+    y = trainval_labels()
+    return list(StratifiedKFold(n_folds, shuffle=True, random_state=seed).split(np.zeros(len(y)), y))[k]
+
+
+def _cv_indices(split):
+    """Positions inside trainval of a cross-validation split name, None for any other split."""
+    if not split.startswith(CV_PREFIX):
+        return None
+    k, part = split[len(CV_PREFIX):].split("_")
+    tr, va = cv_fold_indices(int(k))
+    return {"train": tr, "val": va}[part]
+
 
 def load_labels(split, size=CACHE_SIZE, variant="pre"):
+    idx = _cv_indices(split)
+    if idx is not None:
+        return load_labels("trainval", size, variant)[idx]
     if split in MERGED_SPLITS:
         return np.concatenate([load_labels(s, size, variant) for s in MERGED_SPLITS[split]])
     return np.load(cache_paths(split, size, variant=variant)[1])
@@ -99,6 +127,20 @@ def load_labels(split, size=CACHE_SIZE, variant="pre"):
 
 def load_images(split, size=CACHE_SIZE, variant="pre", mmap=True):
     """(N, H, W, 3) uint8. Memory-mapped by default: only the images actually read are loaded."""
+    idx = _cv_indices(split)
+    if idx is not None:
+        # rows of train and val picked from their memory-maps in chunks (no full-size temporary copy)
+        parts = [load_images(s, size, variant, mmap=True) for s in MERGED_SPLITS["trainval"]]
+        out = np.empty((len(idx), *parts[0].shape[1:]), dtype=np.uint8)
+        pos, offset = 0, 0
+        for x in parts:
+            sel = idx[(idx >= offset) & (idx < offset + len(x))] - offset
+            for c in range(0, len(sel), 1024):
+                chunk = sel[c:c + 1024]
+                out[pos:pos + len(chunk)] = x[chunk]
+                pos += len(chunk)
+            offset += len(x)
+        return out
     if split in MERGED_SPLITS:
         # filled part by part from memory-maps: avoids np.concatenate's temporary second copy (11 GB at 448 px)
         parts = [load_images(s, size, variant, mmap=True) for s in MERGED_SPLITS[split]]

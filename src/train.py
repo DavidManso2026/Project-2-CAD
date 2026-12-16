@@ -61,6 +61,8 @@ class TrainConfig:
     train_split: str = "train"               # "trainval" for the final model (train + val merged)
     val_split: str | None = "val"            # None: no validation (final model), the weights of stop_epoch are kept
     stop_epoch: int | None = None            # stop after this epoch (the LR schedule still spans `epochs`); None = epochs
+    select_best: bool = True                 # False: the validation set is only monitored (curves); the weights and
+                                             # predictions of the last epoch are kept (no epoch chosen on it)
     seed: int = 42
     save_checkpoint: bool = True
 
@@ -243,7 +245,7 @@ def train(cfg: TrainConfig, verbose=True):
         history.append(row)
         pd.DataFrame(history).to_csv(out_dir / "history.csv", index=False)       # written every epoch (progress)
 
-        improved = m["acc"] > best_acc
+        improved = m["acc"] > best_acc and cfg.select_best
         if improved:
             best_acc, best_probs = m["acc"], probs
             if cfg.save_checkpoint:
@@ -272,11 +274,15 @@ def train(cfg: TrainConfig, verbose=True):
         del model, optimizer
         torch.cuda.empty_cache()
         return summary, hist
+    if not cfg.select_best:                   # monitoring only: "best" = last epoch
+        best_probs = probs
+        if cfg.save_checkpoint:
+            torch.save(model.state_dict(), out_dir / "best.pt")
     np.save(out_dir / "val_probs_best.npy", best_probs)
     np.save(out_dir / "val_probs_last.npy", probs)
-    best = hist.loc[hist.acc.idxmax()]
+    best = hist.loc[hist.acc.idxmax()] if cfg.select_best else hist.iloc[-1]
     summary = dict(
-        run_name=cfg.run_name, model=cfg.model, freeze=cfg.freeze, lr=cfg.lr,
+        run_name=cfg.run_name, model=cfg.model, freeze=cfg.freeze, lr=cfg.lr, n_train=len(train_dl.labels),
         variant=cfg.variant, img_size=cfg.img_size, weight_decay=cfg.weight_decay, accum_steps=cfg.accum_steps,
         backbone_lr=cfg.lr * cfg.backbone_lr_mult,
         best_epoch=int(best.epoch), best_acc=best.acc, best_bal_acc=best.bal_acc, best_auc=best.auc,
