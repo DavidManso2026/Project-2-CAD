@@ -63,6 +63,8 @@ class TrainConfig:
     stop_epoch: int | None = None            # stop after this epoch (the LR schedule still spans `epochs`); None = epochs
     select_best: bool = True                 # False: the validation set is only monitored (curves); the weights and
                                              # predictions of the last epoch are kept (no epoch chosen on it)
+    save_epoch_probs: bool = False           # also save the validation probabilities of every epoch
+                                             # (val_probs_epochs.npy, float16, shape epochs x N x classes)
     seed: int = 42
     save_checkpoint: bool = True
 
@@ -197,7 +199,7 @@ def train(cfg: TrainConfig, verbose=True):
         print(f"[{cfg.run_name}] {cfg.model} | freeze={cfg.freeze} | params {total_p/1e6:.1f}M (trainable {trainable_p/1e6:.1f}M) | "
               f"{steps_per_epoch} steps/epoch (batch {cfg.batch_size} = {cfg.accum_steps} x {cfg.batch_size // cfg.accum_steps}) | class weights {None if weight is None else weight.tolist()}")
 
-    history, best_acc, best_probs = [], -1.0, None
+    history, best_acc, best_probs, epoch_probs = [], -1.0, None, []
     torch.cuda.reset_peak_memory_stats()
     t_start = time.time()
     for epoch in range(1, last_epoch + 1):
@@ -235,6 +237,8 @@ def train(cfg: TrainConfig, verbose=True):
                       f"{row['img_per_s']:.0f} img/s")
             continue
         probs = predict(model, val_dl)
+        if cfg.save_epoch_probs:
+            epoch_probs.append(probs.astype(np.float16))
         torch.cuda.empty_cache()                  # release the eval activations' cached blocks before training again
         val_loss = nn.functional.nll_loss(torch.log(torch.from_numpy(probs).clamp_min(1e-7)),
                                           torch.from_numpy(y_val)).item()
@@ -280,6 +284,8 @@ def train(cfg: TrainConfig, verbose=True):
             torch.save(model.state_dict(), out_dir / "best.pt")
     np.save(out_dir / "val_probs_best.npy", best_probs)
     np.save(out_dir / "val_probs_last.npy", probs)
+    if cfg.save_epoch_probs:
+        np.save(out_dir / "val_probs_epochs.npy", np.stack(epoch_probs))
     best = hist.loc[hist.acc.idxmax()] if cfg.select_best else hist.iloc[-1]
     summary = dict(
         run_name=cfg.run_name, model=cfg.model, freeze=cfg.freeze, lr=cfg.lr, n_train=len(train_dl.labels),
