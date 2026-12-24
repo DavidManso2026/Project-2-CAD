@@ -23,7 +23,7 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 
-from src.config import (BINARY_DIR, BINARY_PREPROC_DIR, BINARY_GT_CSV, BINARY_CLASS_FOLDERS, CACHE_DIR, CACHE_SIZE)
+from src.config import CACHE_DIR, CACHE_SIZE, TASKS
 from src.preprocessing import make_variant
 
 
@@ -45,17 +45,24 @@ def _load_variant(path, variant, size):
     return cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)
 
 
-def binary_file_list(split, variant="pre"):
-    """Return (paths, labels, filenames) of a binary split, in the order of its ground-truth CSV.
+def file_list(split, variant="pre", task="binary"):
+    """Return (paths, labels, filenames) of a split, in the order of its ground-truth CSV (test: sorted, label -1).
     'pre' points to the Project 1 PNGs, any other variant to the original JPGs."""
-    src_dir = BINARY_PREPROC_DIR if variant == "pre" else BINARY_DIR
+    t = TASKS[task]
+    src_dir = t["preproc_dir"] if variant == "pre" else t["dir"]
     ext = ".png" if variant == "pre" else ".jpg"
     if split == "test":
         paths = sorted((src_dir / "test" / "testX").glob(f"*{ext}"))
+        if not paths:
+            raise FileNotFoundError(f"no {ext} images in {src_dir / 'test' / 'testX'}")
         return paths, np.full(len(paths), -1, dtype=np.int64), [p.stem + ".jpg" for p in paths]
-    gt = pd.read_csv(BINARY_GT_CSV[split])
-    paths = [src_dir / split / BINARY_CLASS_FOLDERS[l] / f.replace(".jpg", ext) for f, l in zip(gt.filename, gt.label)]
+    gt = pd.read_csv(t["gt_csv"][split])
+    paths = [src_dir / split / t["class_folders"][l] / f.replace(".jpg", ext) for f, l in zip(gt.filename, gt.label)]
     return paths, gt.label.to_numpy(np.int64), gt.filename.tolist()
+
+
+def binary_file_list(split, variant="pre"):
+    return file_list(split, variant, "binary")
 
 
 def cache_paths(split, size=CACHE_SIZE, task="binary", variant="pre"):
@@ -63,14 +70,14 @@ def cache_paths(split, size=CACHE_SIZE, task="binary", variant="pre"):
     return CACHE_DIR / f"{stem}_images.npy", CACHE_DIR / f"{stem}_labels.npy", CACHE_DIR / f"{stem}_files.csv"
 
 
-def build_cache(split, size=CACHE_SIZE, variant="pre", n_threads=16, overwrite=False):
+def build_cache(split, size=CACHE_SIZE, variant="pre", n_threads=16, overwrite=False, task="binary"):
     """Build the (N, size, size, 3) uint8 array of `split` for an input variant (skipped if it already exists)."""
-    img_path, lbl_path, files_path = cache_paths(split, size, variant=variant)
+    img_path, lbl_path, files_path = cache_paths(split, size, task, variant)
     if img_path.exists() and not overwrite:
         print(f"[cache] {variant}/{split}/{size}: already exists -> {img_path.name}")
         return
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    paths, labels, files = binary_file_list(split, variant)
+    paths, labels, files = file_list(split, variant, task)
 
     tmp_path = img_path.with_suffix(".tmp.npy")               # renamed at the end: no half-written cache if interrupted
     out = np.lib.format.open_memmap(tmp_path, mode="w+", dtype=np.uint8, shape=(len(paths), size, size, 3))
@@ -95,42 +102,42 @@ MERGED_SPLITS = {"trainval": ("train", "val")}
 CV_PREFIX, CV_FOLDS, CV_SEED = "trainval_cv5_f", 5, 0
 
 
-def trainval_labels():
+def trainval_labels(task="binary"):
     """Labels of train + val in cache order (the order of the ground-truth CSVs)."""
-    return np.concatenate([pd.read_csv(BINARY_GT_CSV[s]).label.to_numpy(np.int64) for s in MERGED_SPLITS["trainval"]])
+    return np.concatenate([pd.read_csv(TASKS[task]["gt_csv"][s]).label.to_numpy(np.int64) for s in MERGED_SPLITS["trainval"]])
 
 
-def cv_fold_indices(k, n_folds=CV_FOLDS, seed=CV_SEED):
+def cv_fold_indices(k, n_folds=CV_FOLDS, seed=CV_SEED, task="binary"):
     """(train_idx, val_idx) of fold k, as sorted positions inside trainval."""
     from sklearn.model_selection import StratifiedKFold
-    y = trainval_labels()
+    y = trainval_labels(task)
     return list(StratifiedKFold(n_folds, shuffle=True, random_state=seed).split(np.zeros(len(y)), y))[k]
 
 
-def _cv_indices(split):
+def _cv_indices(split, task="binary"):
     """Positions inside trainval of a cross-validation split name, None for any other split."""
     if not split.startswith(CV_PREFIX):
         return None
     k, part = split[len(CV_PREFIX):].split("_")
-    tr, va = cv_fold_indices(int(k))
+    tr, va = cv_fold_indices(int(k), task=task)
     return {"train": tr, "val": va}[part]
 
 
-def load_labels(split, size=CACHE_SIZE, variant="pre"):
-    idx = _cv_indices(split)
+def load_labels(split, size=CACHE_SIZE, variant="pre", task="binary"):
+    idx = _cv_indices(split, task)
     if idx is not None:
-        return load_labels("trainval", size, variant)[idx]
+        return load_labels("trainval", size, variant, task)[idx]
     if split in MERGED_SPLITS:
-        return np.concatenate([load_labels(s, size, variant) for s in MERGED_SPLITS[split]])
-    return np.load(cache_paths(split, size, variant=variant)[1])
+        return np.concatenate([load_labels(s, size, variant, task) for s in MERGED_SPLITS[split]])
+    return np.load(cache_paths(split, size, task, variant)[1])
 
 
-def load_images(split, size=CACHE_SIZE, variant="pre", mmap=True):
+def load_images(split, size=CACHE_SIZE, variant="pre", mmap=True, task="binary"):
     """(N, H, W, 3) uint8. Memory-mapped by default: only the images actually read are loaded."""
-    idx = _cv_indices(split)
+    idx = _cv_indices(split, task)
     if idx is not None:
         # rows of train and val picked from their memory-maps in chunks (no full-size temporary copy)
-        parts = [load_images(s, size, variant, mmap=True) for s in MERGED_SPLITS["trainval"]]
+        parts = [load_images(s, size, variant, mmap=True, task=task) for s in MERGED_SPLITS["trainval"]]
         out = np.empty((len(idx), *parts[0].shape[1:]), dtype=np.uint8)
         pos, offset = 0, 0
         for x in parts:
@@ -143,14 +150,14 @@ def load_images(split, size=CACHE_SIZE, variant="pre", mmap=True):
         return out
     if split in MERGED_SPLITS:
         # filled part by part from memory-maps: avoids np.concatenate's temporary second copy (11 GB at 448 px)
-        parts = [load_images(s, size, variant, mmap=True) for s in MERGED_SPLITS[split]]
+        parts = [load_images(s, size, variant, mmap=True, task=task) for s in MERGED_SPLITS[split]]
         out = np.empty((sum(len(x) for x in parts), *parts[0].shape[1:]), dtype=np.uint8)
         i = 0
         for x in parts:
             out[i:i + len(x)] = x
             i += len(x)
         return out
-    return np.load(cache_paths(split, size, variant=variant)[0], mmap_mode="r" if mmap else None)
+    return np.load(cache_paths(split, size, task, variant)[0], mmap_mode="r" if mmap else None)
 
 
 # ---------------------------------------------------------------------------
@@ -233,9 +240,12 @@ class GpuLoader:
     storage="cpu" keeps the uint8 split in RAM and copies one batch at a time through pinned buffers (~12 MB, ~1 ms);
     "cuda" keeps it in GPU memory, but costs 3.7 GB of VRAM: if the total exceeds the 12 GB, Windows silently
     spills to system RAM and training becomes ~10x slower.
+    oversample={class: k} (train only): every image of that class appears k times per epoch, each time with a
+    different random augmentation. `labels` keeps the original (not repeated) labels.
     """
     def __init__(self, split, batch_size, train, img_size, mean, std, aug=None,
-                 device="cuda", storage="cpu", channels_last=True, variant="pre", cache_size=CACHE_SIZE):
+                 device="cuda", storage="cpu", channels_last=True, variant="pre", cache_size=CACHE_SIZE,
+                 task="binary", oversample=None):
         self.aug = {**DEFAULT_AUG, **(aug or {})}
         self.batch_size, self.train, self.img_size = batch_size, train, img_size
         self.device, self.channels_last = torch.device(device), channels_last
@@ -243,10 +253,16 @@ class GpuLoader:
         # The full array stays in ordinary RAM: batches go through two small pinned staging buffers (see _fetch).
         # Pinning the whole array is not needed and fails at 384 px (6.7 GB): PyTorch keeps pinned blocks of
         # previous runs cached and Windows limits the amount of page-locked memory.
-        arr = load_images(split, cache_size, variant, mmap=False)
+        arr = load_images(split, cache_size, variant, mmap=False, task=task)
         self.images = torch.from_numpy(arr).to(storage) if storage == "cuda" else torch.from_numpy(arr)
         del arr
-        self.labels = load_labels(split, cache_size, variant)
+        self.labels = load_labels(split, cache_size, variant, task)
+        self.epoch_idx = None                                   # image positions of one epoch; None = each image once
+        if train and oversample:
+            repeats = np.ones(len(self.labels), dtype=np.int64)
+            for c, k in oversample.items():
+                repeats[self.labels == int(c)] = int(k)
+            self.epoch_idx = torch.from_numpy(np.repeat(np.arange(len(self.labels)), repeats))
         self._labels_dev = torch.from_numpy(self.labels).to(self.device)
         self.mean = torch.tensor(mean, device=self.device).view(1, 3, 1, 1)
         self.std = torch.tensor(std, device=self.device).view(1, 3, 1, 1)
@@ -259,8 +275,13 @@ class GpuLoader:
             self._evt = [None, None]
             self._k = 0
 
+    @property
+    def n_epoch(self):
+        """Images drawn per epoch (repeats included)."""
+        return len(self.labels) if self.epoch_idx is None else len(self.epoch_idx)
+
     def __len__(self):
-        n = len(self.labels)
+        n = self.n_epoch
         return n // self.batch_size if self.train else math.ceil(n / self.batch_size)
 
     def _fetch(self, idx_cpu):
@@ -297,8 +318,10 @@ class GpuLoader:
 
     @torch.no_grad()
     def __iter__(self):
-        n = len(self.labels)
+        n = self.n_epoch
         order = torch.randperm(n) if self.train else torch.arange(n)
+        if self.epoch_idx is not None:
+            order = self.epoch_idx[order]
         order_dev = order.to(self.device)                     # one transfer per epoch instead of one per batch
         for i in range(len(self)):
             s = slice(i * self.batch_size, (i + 1) * self.batch_size)

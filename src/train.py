@@ -6,7 +6,8 @@ Base recipe (Step 1):
   * linear warm-up + cosine decay, updated every step
   * cross-entropy with class weights (inverse frequency) and label smoothing
   * bf16 autocast + channels_last on the GPU, data augmentation on the GPU (src.data.GpuLoader)
-  * model selection on the official validation set (best epoch by accuracy), every epoch logged
+  * model selection on the official validation set (best epoch by accuracy; kappa in the multiclass task),
+    every epoch logged
 """
 import json
 import math
@@ -20,7 +21,7 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_score, confusion_matrix, f1_score, cohen_kappa_score
 
-from src.config import BINARY_RESULTS_DIR
+from src.config import ROOT_DIR, TASKS
 from src.data import GpuLoader
 from src.models import create_model, model_data_config, param_groups, count_params, apply_freeze, set_train_mode
 
@@ -32,7 +33,11 @@ VRAM_FRACTION = 0.9
 class TrainConfig:
     model: str = "efficientnet_b0"          # key of TIMM_NAMES
     run_name: str = "run"
-    step: str = "step1"                      # results go to results/binary/<step>/<run_name>/
+    task: str = "binary"                     # "binary" or "multiclass" (src.config.TASKS)
+    step: str = "step1"                      # results go to results/<task>/<step>/<run_name>/
+    experiment: str = ""                     # same as step, used instead of it when given
+    init_from: str = ""                      # run folder (relative to the project) whose backbone weights are the starting
+                                             # point instead of ImageNet; the head is always new
     freeze: str = "full"                     # freezing strategy, see src.models.FREEZE_STRATEGIES
     img_size: int = 224                      # network input resolution
     cache_size: int = 256                    # side of the cached images (crops / resizes go from here to img_size)
@@ -48,6 +53,7 @@ class TrainConfig:
     min_lr_ratio: float = 0.01               # cosine ends at lr * min_lr_ratio
     label_smoothing: float = 0.1
     class_weights: bool = True
+    oversample: dict = field(default_factory=dict)   # {class index: k}: images of that class seen k times per epoch
     drop_rate: float = 0.2
     drop_path_rate: float = 0.1
     aug: dict = field(default_factory=dict)  # overrides of src.data.DEFAULT_AUG
@@ -109,6 +115,16 @@ def setup_cuda():
     torch.cuda.set_per_process_memory_fraction(VRAM_FRACTION)
 
 
+def load_backbone(model, weights_path):
+    """Copies every weight of a trained run except its head, which keeps the new random initialisation."""
+    head_ids = {id(p) for p in model.get_classifier().parameters()}
+    head_names = {n for n, p in model.named_parameters() if id(p) in head_ids}
+    state = {k: v for k, v in torch.load(weights_path, map_location="cpu").items() if k not in head_names}
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    if set(missing) != head_names or unexpected:
+        raise RuntimeError(f"{weights_path} does not match the model: missing {missing}, unexpected {unexpected}")
+
+
 def warmup_cosine(total_steps, warmup_steps, min_ratio):
     def f(step):
         if step < warmup_steps:
@@ -133,6 +149,29 @@ def binary_metrics(y_true, prob_pos):
     )
 
 
+def multiclass_metrics(y_true, probs, class_names):
+    """probs: (N, C). Cohen's kappa (unweighted) is the selection metric; recall of every class is logged too."""
+    y_pred = probs.argmax(1)
+    labels = list(range(len(class_names)))
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
+    recall = cm.diagonal() / cm.sum(1)
+    probs = probs / probs.sum(1, keepdims=True)
+    return dict(
+        acc=accuracy_score(y_true, y_pred),
+        bal_acc=recall.mean(),
+        auc=roc_auc_score(y_true, probs, multi_class="ovr", average="macro", labels=labels),
+        f1=f1_score(y_true, y_pred, average="macro"),
+        kappa=cohen_kappa_score(y_true, y_pred),
+        **{f"recall_{c}": r for c, r in zip(class_names, recall)},
+    )
+
+
+def compute_metrics(task, y_true, probs):
+    if task == "binary":
+        return binary_metrics(y_true, probs[:, 1])
+    return multiclass_metrics(y_true, probs.astype(np.float64), TASKS[task]["class_names"])
+
+
 @torch.no_grad()
 def predict(model, loader):
     """Softmax probabilities (N, C) of a whole loader (bf16 autocast)."""
@@ -149,12 +188,16 @@ def train(cfg: TrainConfig, verbose=True):
     setup_cuda()
     set_seed(cfg.seed)
     device = torch.device("cuda")
-    out_dir = Path(BINARY_RESULTS_DIR) / cfg.step / cfg.run_name
+    task = TASKS[cfg.task]
+    n_classes, metric = len(task["class_names"]), task["select_metric"]
+    out_dir = Path(task["results_dir"]) / (cfg.experiment or cfg.step) / cfg.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # ---- model ----
-    model = create_model(cfg.model, num_classes=2, drop_rate=cfg.drop_rate, drop_path_rate=cfg.drop_path_rate,
+    model = create_model(cfg.model, num_classes=n_classes, drop_rate=cfg.drop_rate, drop_path_rate=cfg.drop_path_rate,
                          img_size=cfg.img_size)
+    if cfg.init_from:
+        load_backbone(model, ROOT_DIR / cfg.init_from / "best.pt")
     norm = model_data_config(model)
     frozen_modules = apply_freeze(model, cfg.model, cfg.freeze)
     model.to(device)
@@ -162,8 +205,10 @@ def train(cfg: TrainConfig, verbose=True):
         model.to(memory_format=torch.channels_last)
 
     # ---- data ----
-    data_kw = dict(storage=cfg.storage, channels_last=cfg.channels_last, variant=cfg.variant, cache_size=cfg.cache_size)
-    train_dl = GpuLoader(cfg.train_split, cfg.batch_size, True, cfg.img_size, **norm, aug=cfg.aug, **data_kw)
+    data_kw = dict(storage=cfg.storage, channels_last=cfg.channels_last, variant=cfg.variant, cache_size=cfg.cache_size,
+                   task=cfg.task)
+    train_dl = GpuLoader(cfg.train_split, cfg.batch_size, True, cfg.img_size, **norm, aug=cfg.aug,
+                         oversample=cfg.oversample, **data_kw)
     # validation batch scaled down with accumulation: a big eval batch fragments the allocator cache and the next
     # training epoch can then run out of memory (seen with Swin-T at 384 px)
     val_dl = None
@@ -175,8 +220,8 @@ def train(cfg: TrainConfig, verbose=True):
     # ---- loss: class weights = N / (C * N_c) ----
     weight = None
     if cfg.class_weights:
-        counts = np.bincount(train_dl.labels, minlength=2)
-        weight = torch.tensor(len(train_dl.labels) / (2 * counts), dtype=torch.float32, device=device)
+        counts = np.bincount(train_dl.labels, minlength=n_classes)
+        weight = torch.tensor(len(train_dl.labels) / (n_classes * counts), dtype=torch.float32, device=device)
     criterion = nn.CrossEntropyLoss(weight=weight, label_smoothing=cfg.label_smoothing)
 
     # ---- optimizer + schedule ----
@@ -197,9 +242,9 @@ def train(cfg: TrainConfig, verbose=True):
     total_p, trainable_p = count_params(model)
     if verbose:
         print(f"[{cfg.run_name}] {cfg.model} | freeze={cfg.freeze} | params {total_p/1e6:.1f}M (trainable {trainable_p/1e6:.1f}M) | "
-              f"{steps_per_epoch} steps/epoch (batch {cfg.batch_size} = {cfg.accum_steps} x {cfg.batch_size // cfg.accum_steps}) | class weights {None if weight is None else weight.tolist()}")
+              f"{steps_per_epoch} batches/epoch (batch {cfg.batch_size} = {cfg.accum_steps} x {cfg.batch_size // cfg.accum_steps}) | class weights {None if weight is None else weight.tolist()}")
 
-    history, best_acc, best_probs, epoch_probs = [], -1.0, None, []
+    history, best_metric, best_probs, epoch_probs = [], -1.0, None, []
     torch.cuda.reset_peak_memory_stats()
     t_start = time.time()
     for epoch in range(1, last_epoch + 1):
@@ -242,19 +287,24 @@ def train(cfg: TrainConfig, verbose=True):
         torch.cuda.empty_cache()                  # release the eval activations' cached blocks before training again
         val_loss = nn.functional.nll_loss(torch.log(torch.from_numpy(probs).clamp_min(1e-7)),
                                           torch.from_numpy(y_val)).item()
-        m = binary_metrics(y_val, probs[:, 1])
+        m = compute_metrics(cfg.task, y_val, probs)
         row = dict(epoch=epoch, train_loss=(loss_sum / n_seen).item(), train_acc=(n_correct / n_seen).item(),
                    val_loss=val_loss, **m,
                    lr=optimizer.param_groups[0]["lr"], train_time_s=train_time, img_per_s=n_seen / train_time)
         history.append(row)
         pd.DataFrame(history).to_csv(out_dir / "history.csv", index=False)       # written every epoch (progress)
 
-        improved = m["acc"] > best_acc and cfg.select_best
+        improved = m[metric] > best_metric and cfg.select_best
         if improved:
-            best_acc, best_probs = m["acc"], probs
+            best_metric, best_probs = m[metric], probs
             if cfg.save_checkpoint:
                 torch.save(model.state_dict(), out_dir / "best.pt")
-        if verbose:
+        if verbose and cfg.task != "binary":
+            recalls = " ".join(f"{c} {m[f'recall_{c}']:.3f}" for c in task["class_names"])
+            print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | train_acc {row['train_acc']:.4f} | "
+                  f"val_loss {val_loss:.4f} | kappa {m['kappa']:.4f} | acc {m['acc']:.4f} | recall {recalls} | "
+                  f"{row['img_per_s']:.0f} img/s{' *' if improved else ''}")
+        elif verbose:
             print(f"ep {epoch:2d} | train_loss {row['train_loss']:.4f} | train_acc {row['train_acc']:.4f} | "
                   f"val_loss {val_loss:.4f} | acc {m['acc']:.4f} "
                   f"| bal_acc {m['bal_acc']:.4f} | auc {m['auc']:.4f} | {row['img_per_s']:.0f} img/s"
@@ -286,13 +336,16 @@ def train(cfg: TrainConfig, verbose=True):
     np.save(out_dir / "val_probs_last.npy", probs)
     if cfg.save_epoch_probs:
         np.save(out_dir / "val_probs_epochs.npy", np.stack(epoch_probs))
-    best = hist.loc[hist.acc.idxmax()] if cfg.select_best else hist.iloc[-1]
+    best = hist.loc[hist[metric].idxmax()] if cfg.select_best else hist.iloc[-1]
     summary = dict(
         run_name=cfg.run_name, model=cfg.model, freeze=cfg.freeze, lr=cfg.lr, n_train=len(train_dl.labels),
         variant=cfg.variant, img_size=cfg.img_size, weight_decay=cfg.weight_decay, accum_steps=cfg.accum_steps,
         backbone_lr=cfg.lr * cfg.backbone_lr_mult,
         best_epoch=int(best.epoch), best_acc=best.acc, best_bal_acc=best.bal_acc, best_auc=best.auc,
-        best_kappa=best.kappa, best_sens=best.sens, best_spec=best.spec,
+        best_kappa=best.kappa,
+        **(dict(best_sens=best.sens, best_spec=best.spec) if cfg.task == "binary" else
+           {**{f"best_recall_{c}": best[f"recall_{c}"] for c in task["class_names"]}, "best_f1": best.f1,
+            "last_kappa": hist.kappa.iloc[-1], "n_epoch_images": train_dl.n_epoch}),
         last_acc=hist.acc.iloc[-1], last_auc=hist.auc.iloc[-1],
         params_M=total_p / 1e6, trainable_M=trainable_p / 1e6,
         img_per_s=hist.img_per_s.iloc[1:].mean() if len(hist) > 1 else hist.img_per_s.iloc[0],
@@ -303,7 +356,7 @@ def train(cfg: TrainConfig, verbose=True):
     with open(out_dir / "summary.json", "w") as f:
         json.dump(summary, f, indent=2, default=float)
     if verbose:
-        print(f"[{cfg.run_name}] best acc {best.acc:.4f} @ epoch {int(best.epoch)} | "
+        print(f"[{cfg.run_name}] best {metric} {best[metric]:.4f} @ epoch {int(best.epoch)} | "
               f"{summary['total_time_min']:.1f} min | peak GPU mem {summary['peak_mem_GB']:.1f} GB")
     train_dl.release(); val_dl.release()
     del model, optimizer

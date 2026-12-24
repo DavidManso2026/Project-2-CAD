@@ -1,0 +1,16 @@
+{
+  "strategy": "low backbone LR",
+  "settings": {
+    "efficientnet_b0": {
+      "freeze": "full_difflr",
+      "lr": 0.003,
+      "backbone_lr_mult": 0.1
+    },
+    "vit_s16": {
+      "freeze": "full_difflr",
+      "lr": 0.001,
+      "backbone_lr_mult": 0.1
+    }
+  },
+  "initial_weights": "ImageNet"
+}

@@ -1,0 +1,3 @@
+Decision,Kappa,Recall mel,Recall bcc,Recall scc,scc found,Wrongly called scc
+Without weight,0.9459,0.9820,0.9803,0.8298,390 of 470,20
+With weight (fair estimate),0.9471,0.9805,0.9779,0.8617,405 of 470,31

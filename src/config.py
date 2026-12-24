@@ -21,6 +21,29 @@ BINARY_CLASS_FOLDERS = {0: "nevus", 1: "others"}
 BINARY_CLASS_NAMES   = ["nevus", "others"]
 BINARY_RESULTS_DIR   = RESULTS_DIR / "binary"
 
+# ---------------------------------------------------------------------------
+# Challenge 2 - Multiclass (melanoma vs basal cell carcinoma vs squamous cell carcinoma)
+# ---------------------------------------------------------------------------
+MULTICLASS_DIR         = DATASET_DIR / "multiclass"
+MULTICLASS_PREPROC_DIR = MULTICLASS_DIR / "preprocessed"   # only the test images are available in this variant
+MULTICLASS_GT_CSV = {
+    "train": MULTICLASS_DIR / "train_ground_truth.csv",
+    "val":   MULTICLASS_DIR / "val_ground_truth.csv",
+}
+MULTICLASS_CLASS_FOLDERS = {0: "mel", 1: "bcc", 2: "scc"}
+MULTICLASS_CLASS_NAMES   = ["mel", "bcc", "scc"]
+MULTICLASS_RESULTS_DIR   = RESULTS_DIR / "multiclass"
+
+# Everything that depends on the challenge. select_metric: validation metric that picks the best epoch.
+TASKS = {
+    "binary": dict(dir=BINARY_DIR, preproc_dir=BINARY_PREPROC_DIR, gt_csv=BINARY_GT_CSV,
+                   class_folders=BINARY_CLASS_FOLDERS, class_names=BINARY_CLASS_NAMES,
+                   results_dir=BINARY_RESULTS_DIR, select_metric="acc"),
+    "multiclass": dict(dir=MULTICLASS_DIR, preproc_dir=MULTICLASS_PREPROC_DIR, gt_csv=MULTICLASS_GT_CSV,
+                       class_folders=MULTICLASS_CLASS_FOLDERS, class_names=MULTICLASS_CLASS_NAMES,
+                       results_dir=MULTICLASS_RESULTS_DIR, select_metric="kappa"),
+}
+
 # Side of the square images stored in the cache. Training crops / resizes from here to the model input (224).
 CACHE_SIZE = 256
 

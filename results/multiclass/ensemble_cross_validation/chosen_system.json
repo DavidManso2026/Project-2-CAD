@@ -1,0 +1,11 @@
+{
+  "system": "Swin-T + ViT-S/16 (last half) + EfficientNet-B0 | TTA",
+  "models": [
+    "Swin-T",
+    "ViT-S/16 (last half)",
+    "EfficientNet-B0"
+  ],
+  "tta": true,
+  "val_kappa": 0.9711688924324499,
+  "val_recall_scc": 0.9539007092198583
+}

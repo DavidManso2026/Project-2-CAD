@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Swin-T",
+    "model": "swin_t",
+    "runs": "ranking/swin_t_s{}",
+    "kappa": 0.9599100997273741
+  },
+  {
+    "name": "ViT-S/16 (last half)",
+    "model": "vit_s16",
+    "runs": "finetuning_initialization/vit_s16_last_half_s{}",
+    "kappa": 0.9499189807743792
+  },
+  {
+    "name": "EfficientNet-B0",
+    "model": "efficientnet_b0",
+    "runs": "class_imbalance/efficientnet_b0_oversample_x5_s{}",
+    "kappa": 0.9418649270971775
+  }
+]

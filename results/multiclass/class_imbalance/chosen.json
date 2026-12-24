@@ -1,0 +1,11 @@
+{
+  "option": "oversample x5",
+  "settings": {
+    "class_weights": false,
+    "oversample": {
+      "2": 5
+    }
+  },
+  "prior_adjustment": false,
+  "kappa": 0.9416812654170249
+}
