@@ -59,36 +59,39 @@ PASO 2b - Preprocesado y resolucion (ViT-S/16)
   D. nohair @384                     Acc= 0.9244 | Recall nevus= 0.9208 | Recall others= 0.9282   <-- MEJOR
 
 ====================================================================================================
-PASO 3 - Ranking de arquitecturas
+PASO 3 - Ranking de arquitecturas (reentrenado: el historial guarda ahora la accuracy de train)
   Epocas=20 | Batch=64 (2x32 en Swin, ConvNeXt, B3, DenseNet) | LR=3e-3/3e-4 (CNN), 1e-3/1e-4 (Transformers, ConvNeXt) | WD=0.01 (CNN), 0.05 (Transf.) | Entrada=nohair @384 | FT=full_difflr
 ====================================================================================================
   1. Swin-T                          Acc= 0.9331 | Recall nevus= 0.9373 | Recall others= 0.9287   <-- MEJOR
-  2. ConvNeXt-T                      Acc= 0.9270 | Recall nevus= 0.9373 | Recall others= 0.9164   <-- top 3
+  2. ConvNeXt-T                      Acc= 0.9270 | Recall nevus= 0.9373 | Recall others= 0.9164   <-- top 3 (empatado con Swin-T, p=0.16)
   3. EfficientNet-B0                 Acc= 0.9244 | Recall nevus= 0.9332 | Recall others= 0.9153   <-- top 3
   4. ViT-S/16                        Acc= 0.9244 | Recall nevus= 0.9208 | Recall others= 0.9282
-  5. EfficientNet-B3                 Acc= 0.9207 | Recall nevus= 0.9213 | Recall others= 0.9201
+  5. EfficientNet-B3                 Acc= 0.9204 | Recall nevus= 0.9213 | Recall others= 0.9196
   6. DenseNet-121                    Acc= 0.9117 | Recall nevus= 0.9223 | Recall others= 0.9008
   7. ResNet-50                       Acc= 0.9023 | Recall nevus= 0.9151 | Recall others= 0.8890
-  8. DINOv2 ViT-S/14                 Acc= 0.8825 | Recall nevus= 0.8897 | Recall others= 0.8751
+  8. DINOv2 ViT-S/14                 Acc= 0.8867 | Recall nevus= 0.8938 | Recall others= 0.8794
 
-  Promedio top 3 (Swin+ConvNeXt+B0)  Acc= 0.9418 | Recall nevus= 0.9524 | Recall others= 0.9308
+  Promedio top 3 (Swin+ConvNeXt+B0)  Acc= 0.9418 | Recall nevus= 0.9524 | Recall others= 0.9308   (McNemar p vs Swin-T = 0.005)
+  Tiempo total del paso: 4 h 00 min
 
 ====================================================================================================
 PASO 4 - Tuning del top 3 (un cambio cada vez; se adopta solo si mejora el accuracy)
   Base=config del Paso 3 | Epocas=20 | Batch=64 | Optimizador=AdamW | Entrada=nohair @384 | FT=full_difflr
-  Probado: LR x0.5 / x2, WD, epocas, mixup/cutmix, resolucion 448 (no probado: batch, optimizador)
+  Probado: LR x0.5 / x2, WD, epocas, mixup/cutmix, resolucion 448 en los 3 modelos (no probado: batch, optimizador)
 ====================================================================================================
 Swin-T:
   baseline (Paso 3)                  Acc= 0.9331 | Recall nevus= 0.9373 | Recall others= 0.9287
   LR x0.5                            Acc= 0.9281 | Recall nevus= 0.9363 | Recall others= 0.9196
-  LR x2                              Acc= 0.9334 | Recall nevus= 0.9347 | Recall others= 0.9319   <-- FINAL
+  LR x2                              Acc= 0.9334 | Recall nevus= 0.9347 | Recall others= 0.9319   (adoptado)
   mixup/cutmix                       Acc= 0.9294 | Recall nevus= 0.9337 | Recall others= 0.9249
+  LR x2 + resolucion 384 -> 448      Acc= 0.9347 | Recall nevus= 0.9410 | Recall others= 0.9282   <-- FINAL
 
 ConvNeXt-T:
-  baseline (Paso 3)                  Acc= 0.9270 | Recall nevus= 0.9373 | Recall others= 0.9164   <-- FINAL
+  baseline (Paso 3)                  Acc= 0.9270 | Recall nevus= 0.9373 | Recall others= 0.9164
   LR x0.5                            Acc= 0.9133 | Recall nevus= 0.9078 | Recall others= 0.9190
   epocas 20 -> 15                    Acc= 0.9218 | Recall nevus= 0.9228 | Recall others= 0.9206
   mixup/cutmix                       Acc= 0.9197 | Recall nevus= 0.9270 | Recall others= 0.9121
+  resolucion 384 -> 448              Acc= 0.9289 | Recall nevus= 0.9316 | Recall others= 0.9260   <-- FINAL
 
 EfficientNet-B0:
   baseline (Paso 3)                  Acc= 0.9244 | Recall nevus= 0.9332 | Recall others= 0.9153
@@ -99,47 +102,60 @@ EfficientNet-B0:
   mixup/cutmix                       Acc= 0.9210 | Recall nevus= 0.9270 | Recall others= 0.9147
   resolucion 384 -> 448              Acc= 0.9273 | Recall nevus= 0.9327 | Recall others= 0.9217   <-- FINAL
 
+  Ninguna mejora es significativa frente a su baseline (McNemar p >= 0.5 en las 3 finales)
   Promedio top 3 (modelos Paso 3)    Acc= 0.9418 | Recall nevus= 0.9524 | Recall others= 0.9308
-  Promedio top 3 (modelos Paso 4)    Acc= 0.9410 | Recall nevus= 0.9451 | Recall others= 0.9367
+  Promedio top 3 (modelos Paso 4)    Acc= 0.9415 | Recall nevus= 0.9441 | Recall others= 0.9389   (McNemar p = 1)
 
 ====================================================================================================
 PASO 5 - Ensemble + TTA (sin entrenar; pesos y stacking evaluados con 5-fold OOF sobre validacion)
-  TTA D4 = 8 vistas (4 rotaciones x volteo) | Top 3 = Swin-T + EffNet-B0@448 + ConvNeXt-T | Top 5 = + ViT-S/16 + EffNet-B3
+  TTA D4 = 8 vistas (4 rotaciones x volteo)
+  Top 3 = Swin-T@448 + ConvNeXt-T@448 + EffNet-B0@448 | Top 5 = + ViT-S/16 + EffNet-B3
 ====================================================================================================
 TTA por modelo (sin TTA -> TTA D4):
-  Swin-T sin TTA                     Acc= 0.9331 | Recall nevus= 0.9373 | Recall others= 0.9287
-  Swin-T TTA D4                      Acc= 0.9349 | Recall nevus= 0.9394 | Recall others= 0.9303
+  Swin-T@448 sin TTA                 Acc= 0.9347 | Recall nevus= 0.9410 | Recall others= 0.9282
+  Swin-T@448 TTA D4                  Acc= 0.9357 | Recall nevus= 0.9384 | Recall others= 0.9330
+  ConvNeXt-T@448 sin TTA             Acc= 0.9289 | Recall nevus= 0.9316 | Recall others= 0.9260
+  ConvNeXt-T@448 TTA D4              Acc= 0.9315 | Recall nevus= 0.9311 | Recall others= 0.9319
   EffNet-B0@448 sin TTA              Acc= 0.9273 | Recall nevus= 0.9327 | Recall others= 0.9217
   EffNet-B0@448 TTA D4               Acc= 0.9299 | Recall nevus= 0.9399 | Recall others= 0.9196
-  ConvNeXt-T sin TTA                 Acc= 0.9270 | Recall nevus= 0.9373 | Recall others= 0.9164
-  ConvNeXt-T TTA D4                  Acc= 0.9299 | Recall nevus= 0.9394 | Recall others= 0.9201
   ViT-S/16 sin TTA                   Acc= 0.9244 | Recall nevus= 0.9208 | Recall others= 0.9282
   ViT-S/16 TTA D4                    Acc= 0.9291 | Recall nevus= 0.9254 | Recall others= 0.9330
   EffNet-B3 sin TTA                  Acc= 0.9204 | Recall nevus= 0.9213 | Recall others= 0.9196
   EffNet-B3 TTA D4                   Acc= 0.9289 | Recall nevus= 0.9291 | Recall others= 0.9287
 
 Ensembles:
-  Swin-T solo sin TTA                Acc= 0.9331 | Recall nevus= 0.9373 | Recall others= 0.9287
-  Promedio top 2 sin TTA             Acc= 0.9389 | Recall nevus= 0.9451 | Recall others= 0.9324
-  Promedio top 3 sin TTA             Acc= 0.9418 | Recall nevus= 0.9482 | Recall others= 0.9351
-  Ponderado top 3 sin TTA            Acc= 0.9420 | Recall nevus= 0.9498 | Recall others= 0.9340
-  Stacking top 3 sin TTA             Acc= 0.9428 | Recall nevus= 0.9482 | Recall others= 0.9373
-  Promedio top 4 sin TTA             Acc= 0.9434 | Recall nevus= 0.9461 | Recall others= 0.9405
-  Promedio top 5 sin TTA             Acc= 0.9444 | Recall nevus= 0.9472 | Recall others= 0.9416
-  Ponderado top 5 sin TTA            Acc= 0.9436 | Recall nevus= 0.9467 | Recall others= 0.9405
-  Stacking top 5 sin TTA             Acc= 0.9449 | Recall nevus= 0.9487 | Recall others= 0.9410
+  Swin-T@448 solo sin TTA            Acc= 0.9347 | Recall nevus= 0.9410 | Recall others= 0.9282
+  Promedio top 2 sin TTA             Acc= 0.9355 | Recall nevus= 0.9358 | Recall others= 0.9351
+  Promedio top 3 sin TTA             Acc= 0.9415 | Recall nevus= 0.9441 | Recall others= 0.9389
+  Ponderado top 3 sin TTA            Acc= 0.9365 | Recall nevus= 0.9425 | Recall others= 0.9303
+  Stacking top 3 sin TTA             Acc= 0.9394 | Recall nevus= 0.9425 | Recall others= 0.9362
+  Promedio top 4 sin TTA             Acc= 0.9423 | Recall nevus= 0.9430 | Recall others= 0.9416
+  Promedio top 5 sin TTA             Acc= 0.9436 | Recall nevus= 0.9477 | Recall others= 0.9394
+  Ponderado top 5 sin TTA            Acc= 0.9442 | Recall nevus= 0.9482 | Recall others= 0.9399   <-- MEJOR
+  Stacking top 5 sin TTA             Acc= 0.9434 | Recall nevus= 0.9461 | Recall others= 0.9405
 
-  Swin-T solo TTA D4                 Acc= 0.9349 | Recall nevus= 0.9394 | Recall others= 0.9303
-  Promedio top 2 TTA D4              Acc= 0.9410 | Recall nevus= 0.9467 | Recall others= 0.9351
-  Promedio top 3 TTA D4              Acc= 0.9449 | Recall nevus= 0.9508 | Recall others= 0.9389   <-- ELEGIDO
-  Ponderado top 3 TTA D4             Acc= 0.9413 | Recall nevus= 0.9467 | Recall others= 0.9357
-  Stacking top 3 TTA D4              Acc= 0.9442 | Recall nevus= 0.9477 | Recall others= 0.9405
-  Promedio top 4 TTA D4              Acc= 0.9434 | Recall nevus= 0.9477 | Recall others= 0.9389
-  Promedio top 5 TTA D4              Acc= 0.9436 | Recall nevus= 0.9482 | Recall others= 0.9389
-  Ponderado top 5 TTA D4             Acc= 0.9426 | Recall nevus= 0.9441 | Recall others= 0.9410
-  Stacking top 5 TTA D4              Acc= 0.9444 | Recall nevus= 0.9498 | Recall others= 0.9389
+  Swin-T@448 solo TTA D4             Acc= 0.9357 | Recall nevus= 0.9384 | Recall others= 0.9330
+  Promedio top 2 TTA D4              Acc= 0.9373 | Recall nevus= 0.9399 | Recall others= 0.9346
+  Promedio top 3 TTA D4              Acc= 0.9426 | Recall nevus= 0.9467 | Recall others= 0.9383   <-- ELEGIDO
+  Ponderado top 3 TTA D4             Acc= 0.9373 | Recall nevus= 0.9420 | Recall others= 0.9324
+  Stacking top 3 TTA D4              Acc= 0.9423 | Recall nevus= 0.9472 | Recall others= 0.9373
+  Promedio top 4 TTA D4              Acc= 0.9426 | Recall nevus= 0.9446 | Recall others= 0.9405
+  Promedio top 5 TTA D4              Acc= 0.9434 | Recall nevus= 0.9477 | Recall others= 0.9389
+  Ponderado top 5 TTA D4             Acc= 0.9423 | Recall nevus= 0.9472 | Recall others= 0.9373
+  Stacking top 5 TTA D4              Acc= 0.9436 | Recall nevus= 0.9482 | Recall others= 0.9389
 
-  Elegido: el mas simple entre los empatados con el mejor (0.9449): promedio top 3 + TTA D4
+  Mejor: ponderado top 5 sin TTA (0.9442). 11 configuraciones empatadas con el (McNemar p >= 0.05)
+  Elegido: el mas simple a menos de 0.3 pts del mejor: promedio top 3 + TTA D4 (0.9426)
+  Ganancia frente a Swin-T@448 solo sin TTA: +0.79 pts (McNemar p = 0.005)
+
+Test simulado - validacion cruzada anidada (5 folds x 10 repeticiones = 50 particiones de validacion):
+  (en cada particion se elige la configuracion con el mismo criterio usando solo 4/5 y se evalua en el 1/5 restante)
+  Reportado (seleccion y evaluacion en las 3796)  Acc= 0.9426 | Recall nevus= 0.9467 | Recall others= 0.9383
+  Procedimiento completo (CV anidada)             Acc= 0.9413 +- 0.0079 | Recall nevus= 0.9452 | Recall others= 0.9373
+  Eleccion final fija                             Acc= 0.9426 +- 0.0083 | peor fold 0.9223 | mejor fold 0.9592
+  Swin-T@448 solo sin TTA (fijo)                  Acc= 0.9347 +- 0.0077 | peor fold 0.9170 | mejor fold 0.9486
+  Optimismo del valor reportado: +0.13 pts (la seleccion apenas sobreajusta la validacion)
+  Configuracion elegida en las 50 particiones: promedio top 3 + TTA D4 en 37 de 50
 
 ====================================================================================================
 MODELO FINAL - Reentrenado con train + val (18991 imagenes) y prediccion del test (6340 imagenes)
@@ -147,19 +163,20 @@ MODELO FINAL - Reentrenado con train + val (18991 imagenes) y prediccion del tes
   Parada: en la mejor epoca de validacion de cada modelo (el LR sigue la misma curva de 20 epocas)
 ====================================================================================================
 Reentrenamiento:
-  Swin-T          @384   epocas 19/20   56.7 min
-  EffNet-B0@448   @448   epocas 20/20   25.6 min
-  ConvNeXt-T      @384   epocas 14/20   24.1 min
-  Prediccion test (TTA D4):              5.5 min
+  Swin-T@448      @448   epocas 18/20   88.7 min
+  ConvNeXt-T@448  @448   epocas 17/20   43.8 min
+  EffNet-B0@448   @448   epocas 20/20   25.6 min   (reutilizado: su modelo de origen no ha cambiado)
+  Prediccion test (TTA D4):              7.3 min
 
 Comprobaciones (sin etiquetas de test no hay accuracy):
   Proporcion clases train+val (real)     nevus= 0.508 | others= 0.492
-  Proporcion clases test (final)         nevus= 0.511 | others= 0.489
-  Proporcion clases test (Paso 5)        nevus= 0.517 | others= 0.483
-  Coincidencia final vs Paso 5           0.9748
-  Coincidencia Swin-T vs EffNet-B0@448   0.9550
-  Coincidencia Swin-T vs ConvNeXt-T      0.9506
-  Coincidencia EffNet vs ConvNeXt-T      0.9438
+  Proporcion clases test (final)         nevus= 0.518 | others= 0.482
+  Proporcion clases test (Paso 5)        nevus= 0.512 | others= 0.488
+  Coincidencia final vs Paso 5           0.9692
+  Coincidencia Swin-T vs ConvNeXt-T      0.9530
+  Coincidencia Swin-T vs EffNet-B0       0.9487
+  Coincidencia ConvNeXt-T vs EffNet-B0   0.9528
+  Coincidencia final vs solo train       Swin-T 0.9568 | ConvNeXt-T 0.9610 | EffNet-B0 0.9532
 
 Ficheros de entrega (results/binary/final/):
   binary_test_predictions.csv  (filename,label)   0 = nevus, 1 = others
@@ -172,7 +189,7 @@ EVOLUCION DEL MEJOR ACCURACY
   Paso 2   0.9075  (ViT-S/16, full_difflr)
   Paso 2b  0.9244  (ViT-S/16, nohair @384)
   Paso 3   0.9331  (Swin-T, nohair @384)
-  Paso 4   0.9334  (Swin-T, LR x2; mejoras no significativas)
+  Paso 4   0.9347  (Swin-T, LR x2 + @448; mejoras no significativas)
   Top 3    0.9418  (promedio de 3 modelos, Paso 3)
-  Paso 5   0.9449  (promedio top 3 + TTA D4)
+  Paso 5   0.9426  (promedio top 3 @448 + TTA D4; test simulado por CV anidada 0.9413)
   Final    -       (mismo sistema reentrenado con train+val -> test)

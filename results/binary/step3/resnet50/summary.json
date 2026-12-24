@@ -19,9 +19,9 @@
   "last_auc": 0.962668497479393,
   "params_M": 23.51213,
   "trainable_M": 23.51213,
-  "img_per_s": 207.705345779607,
-  "total_time_min": 26.216999924182893,
-  "peak_mem_GB": 8.7752448,
+  "img_per_s": 193.05374527644412,
+  "total_time_min": 28.281307450930278,
+  "peak_mem_GB": 8.775573504,
   "config": {
     "model": "resnet50",
     "run_name": "resnet50",
@@ -46,6 +46,13 @@
     "storage": "cpu",
     "channels_last": true,
     "compile": false,
+    "optimizer": "adamw",
+    "mixup_alpha": 0.0,
+    "cutmix_alpha": 0.0,
+    "mix_prob": 0.0,
+    "train_split": "train",
+    "val_split": "val",
+    "stop_epoch": null,
     "seed": 42,
     "save_checkpoint": true
   }

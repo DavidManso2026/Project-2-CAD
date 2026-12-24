@@ -1,0 +1,12 @@
+{
+  "system": "Swin-T + ViT-S/16 (last half) + EfficientNet-B0 | TTA",
+  "tta": true,
+  "scc_weight": 1.5,
+  "runs": {
+    "Swin-T": "final/swin_t_trainval",
+    "ViT-S/16 (last half)": "final/vit_s16_trainval",
+    "EfficientNet-B0": "final/efficientnet_b0_trainval"
+  },
+  "cv_kappa": 0.9471479527364902,
+  "cv_recall_scc": 0.8617021276595744
+}

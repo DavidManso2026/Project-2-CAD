@@ -1,15 +1,15 @@
 {
   "method": "average",
   "models": [
-    "Swin-T",
-    "EffNet-B0@448",
-    "ConvNeXt-T"
+    "Swin-T@448",
+    "ConvNeXt-T@448",
+    "EffNet-B0@448"
   ],
   "tta": "D4",
   "runs": {
-    "Swin-T": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step3\\swin_t",
-    "EffNet-B0@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step4\\efficientnet_b0_F_res448",
-    "ConvNeXt-T": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step3\\convnext_t"
+    "Swin-T@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step4\\swin_t_F_res448",
+    "ConvNeXt-T@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step4\\convnext_t_F_res448",
+    "EffNet-B0@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\step4\\efficientnet_b0_F_res448"
   },
-  "val_accuracy": 0.9449420442571127
+  "val_accuracy": 0.9425711275026344
 }

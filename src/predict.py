@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from src.config import TASKS
 from src.data import GpuLoader
 from src.models import create_model, model_data_config
 
@@ -30,7 +31,7 @@ def load_run(run_dir, device="cuda"):
     """Re-creates the model of a training run and loads its best weights. Returns (model, config dict)."""
     run_dir = Path(run_dir)
     cfg = json.load(open(run_dir / "summary.json"))["config"]
-    model = create_model(cfg["model"], pretrained=False, img_size=cfg["img_size"],
+    model = create_model(cfg["model"], num_classes=len(TASKS[cfg.get("task", "binary")]["class_names"]), pretrained=False, img_size=cfg["img_size"],
                          drop_rate=cfg["drop_rate"], drop_path_rate=cfg["drop_path_rate"])
     model.load_state_dict(torch.load(run_dir / "best.pt", map_location="cpu"))
     model.to(device).eval().to(memory_format=torch.channels_last)
@@ -46,7 +47,7 @@ def predict_views(run_dir, split="val", views=D4_VIEWS, batch_size=64):
     model, cfg = load_run(run_dir)
     norm = model_data_config(model)
     loader = GpuLoader(split, batch_size, False, cfg["img_size"], **norm, variant=cfg["variant"],
-                       cache_size=cfg["cache_size"])
+                       cache_size=cfg["cache_size"], task=cfg.get("task", "binary"))
     out = []
     for x, _ in loader:
         per_view = []

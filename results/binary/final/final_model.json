@@ -3,10 +3,10 @@
   "tta": "D4",
   "train_split": "trainval",
   "runs": {
-    "Swin-T": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\final\\swin_t_trainval",
-    "EffNet-B0@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\final\\efficientnet_b0_F_res448_trainval",
-    "ConvNeXt-T": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\final\\convnext_t_trainval"
+    "Swin-T@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\final\\swin_t_F_res448_trainval",
+    "ConvNeXt-T@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\final\\convnext_t_F_res448_trainval",
+    "EffNet-B0@448": "C:\\Users\\david\\Projects\\Project-2-CAD\\results\\binary\\final\\efficientnet_b0_F_res448_trainval"
   },
   "n_test": 6340,
-  "agreement_with_step5": 0.9747634069400631
+  "agreement_with_step5": 0.9692429022082019
 }
