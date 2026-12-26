@@ -158,6 +158,24 @@ Test simulado - validacion cruzada anidada (5 folds x 10 repeticiones = 50 parti
   Configuracion elegida en las 50 particiones: promedio top 3 + TTA D4 en 37 de 50
 
 ====================================================================================================
+VALIDACION CRUZADA - 5 folds sobre train + val (18991 imagenes), reentrenando los 3 modelos
+  Epocas=40 (pesos de la ultima epoca) | Resto=config del Paso 4 | Cada imagen se predice con modelos que no la han visto
+====================================================================================================
+  Promedio top 3 TTA D4              Acc= 0.9476 | Recall nevus= 0.9525 | Recall others= 0.9426 | folds 0.9444 - 0.9537   <-- ELEGIDO
+  Promedio top 3 sin TTA             Acc= 0.9451 | Recall nevus= 0.9513 | Recall others= 0.9387 | folds 0.9413 - 0.9529
+  Swin-T@448 TTA D4                  Acc= 0.9399 | Recall nevus= 0.9414 | Recall others= 0.9383 | folds 0.9360 - 0.9503
+  ConvNeXt-T@448 TTA D4              Acc= 0.9384 | Recall nevus= 0.9398 | Recall others= 0.9370 | folds 0.9315 - 0.9460
+  Swin-T@448 sin TTA                 Acc= 0.9377 | Recall nevus= 0.9401 | Recall others= 0.9351 | folds 0.9334 - 0.9474
+  EffNet-B0@448 TTA D4               Acc= 0.9350 | Recall nevus= 0.9466 | Recall others= 0.9230 | folds 0.9289 - 0.9418
+  ConvNeXt-T@448 sin TTA             Acc= 0.9347 | Recall nevus= 0.9340 | Recall others= 0.9353 | folds 0.9284 - 0.9445
+  EffNet-B0@448 sin TTA              Acc= 0.9314 | Recall nevus= 0.9439 | Recall others= 0.9185 | folds 0.9247 - 0.9379
+
+  Ensemble elegido: 0.9476 (media de folds +- 0.0032); +0.77 pts frente a Swin-T@448 TTA D4
+  Sobreajuste: no se observa; la loss del fold excluido sigue bajando hasta casi la epoca 40 (0.1844 en la 20, 0.1710 en la 40)
+  Nota: el modelo final se entreno con la receta de 20 epocas, no con la de 40. Su accuracy deberia quedar
+  entre la CV anidada del Paso 5 (0.9413) y este valor (0.9476).
+
+====================================================================================================
 MODELO FINAL - Reentrenado con train + val (18991 imagenes) y prediccion del test (6340 imagenes)
   Sistema: promedio top 3 + TTA D4 (mismo que Paso 5) | misma config de cada modelo, sin validacion
   Parada: en la mejor epoca de validacion de cada modelo (el LR sigue la misma curva de 20 epocas)
@@ -192,4 +210,5 @@ EVOLUCION DEL MEJOR ACCURACY
   Paso 4   0.9347  (Swin-T, LR x2 + @448; mejoras no significativas)
   Top 3    0.9418  (promedio de 3 modelos, Paso 3)
   Paso 5   0.9426  (promedio top 3 @448 + TTA D4; test simulado por CV anidada 0.9413)
+  CV       0.9476  (mismo ensemble, 5 folds sobre train+val, 40 epocas)
   Final    -       (mismo sistema reentrenado con train+val -> test)

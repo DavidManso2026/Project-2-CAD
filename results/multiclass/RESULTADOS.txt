@@ -1,0 +1,116 @@
+RESULTADOS - Reto multiclase (mel vs bcc vs scc)
+Metricas: kappa (para elegir) y recall de cada clase
+Validacion oficial: 1270 imagenes (678 mel, 498 bcc, 94 scc). Media +- desviacion de 3 semillas
+
+====================================================================================================
+CONFIGURACION COMUN
+====================================================================================================
+  Imagenes de train=5082 (2713 mel, 1993 bcc, 376 scc) | Entrada=nohair @384 | Epocas=20 | Batch=64
+  Optimizador=AdamW | Scheduler=warmup 1 epoca + cosine | Loss=CE + label smoothing 0.1
+  Seleccion en validacion=mejor epoca por kappa | Pesos iniciales=ImageNet (timm)
+  Un cambio se adopta solo si el kappa sube al menos 0.3 pts y mas que la desviacion de la mejora entre semillas
+
+====================================================================================================
+1. DESBALANCEO DE CLASES
+  Media de EfficientNet-B0 y ViT-S/16
+====================================================================================================
+  Repetir scc x5                     Kappa= 0.9417 +- 0.0064  | Recall mel= 0.9749 | bcc= 0.9705 | scc= 0.8989   <-- ELEGIDO
+  Repetir scc x3                     Kappa= 0.9383 +- 0.0021  | Recall mel= 0.9742 | bcc= 0.9719 | scc= 0.8723
+  Sin corregir                       Kappa= 0.9349 +- 0.0032  | Recall mel= 0.9764 | bcc= 0.9692 | scc= 0.8457
+  Loss con pesos de clase            Kappa= 0.9218 +- 0.0064  | Recall mel= 0.9548 | bcc= 0.9632 | scc= 0.9273
+  Ajuste por frecuencia de clase     Kappa= 0.9123 +- 0.0080  | Recall mel= 0.9572 | bcc= 0.9428 | scc= 0.9415
+
+====================================================================================================
+2. FINE-TUNING Y PESOS INICIALES
+  Media de EfficientNet-B0 y ViT-S/16
+====================================================================================================
+  Toda la red, backbone LR/10        Kappa= 0.9417 +- 0.0064  | Recall mel= 0.9749 | bcc= 0.9705 | scc= 0.8989   <-- ELEGIDO
+  Solo la ultima mitad               Kappa= 0.9416 +- 0.0011  | Recall mel= 0.9774 | bcc= 0.9716 | scc= 0.8759
+  Toda la red, mismo LR              Kappa= 0.9395 +- 0.0011  | Recall mel= 0.9735 | bcc= 0.9749 | scc= 0.8706
+  (ViT-S/16 va mejor entrenando solo la ultima mitad: 0.9499; esa version pasa al ranking)
+
+  Pesos de ImageNet                  Kappa= 0.9417 +- 0.0064  | Recall mel= 0.9749 | bcc= 0.9705 | scc= 0.8989   <-- ELEGIDO
+  Pesos del modelo binario           Kappa= 0.9363 +- 0.0032  | Recall mel= 0.9754 | bcc= 0.9659 | scc= 0.8794
+
+====================================================================================================
+3. RANKING DE ARQUITECTURAS
+====================================================================================================
+  1. Swin-T                          Kappa= 0.9599 +- 0.0078  | Recall mel= 0.9813 | bcc= 0.9793 | scc= 0.9433   <-- top 3
+  2. ViT-S/16 (ultima mitad)         Kappa= 0.9499 +- 0.0054  | Recall mel= 0.9789 | bcc= 0.9799 | scc= 0.8830   <-- top 3
+  3. EfficientNet-B0                 Kappa= 0.9419 +- 0.0062  | Recall mel= 0.9725 | bcc= 0.9732 | scc= 0.9043   <-- top 3
+  4. ViT-S/16                        Kappa= 0.9415 +- 0.0098  | Recall mel= 0.9774 | bcc= 0.9679 | scc= 0.8936
+  5. ConvNeXt-T                      Kappa= 0.9377 +- 0.0038  | Recall mel= 0.9680 | bcc= 0.9726 | scc= 0.9078
+  6. EfficientNet-B3                 Kappa= 0.9251 +- 0.0070  | Recall mel= 0.9710 | bcc= 0.9685 | scc= 0.8156
+  7. DenseNet-121                    Kappa= 0.9236 +- 0.0043  | Recall mel= 0.9710 | bcc= 0.9659 | scc= 0.8191
+  8. ResNet-50                       Kappa= 0.8849 +- 0.0079  | Recall mel= 0.9499 | bcc= 0.9431 | scc= 0.7979
+  9. DINOv2 ViT-S/14                 Kappa= 0.8558 +- 0.0075  | Recall mel= 0.9444 | bcc= 0.9197 | scc= 0.7376
+
+====================================================================================================
+4. AJUSTE DE HIPERPARAMETROS DEL TOP 3 (ningun cambio adoptado)
+====================================================================================================
+Swin-T:
+  Original                           Kappa= 0.9599 +- 0.0078  | Recall mel= 0.9813 | bcc= 0.9793 | scc= 0.9433   <-- FINAL
+  LR x0.5                            Kappa= 0.9457 +- 0.0086  | Recall mel= 0.9739 | bcc= 0.9752 | scc= 0.9113
+  LR x2                              Kappa= 0.9566 +- 0.0057  | Recall mel= 0.9808 | bcc= 0.9752 | scc= 0.9433
+  448 px                             Kappa= 0.9528 +- 0.0092  | Recall mel= 0.9774 | bcc= 0.9786 | scc= 0.9220
+
+ViT-S/16 (ultima mitad):
+  Original                           Kappa= 0.9499 +- 0.0054  | Recall mel= 0.9789 | bcc= 0.9799 | scc= 0.8830   <-- FINAL
+  LR x0.5                            Kappa= 0.9390 +- 0.0064  | Recall mel= 0.9730 | bcc= 0.9772 | scc= 0.8582
+  LR x2                              Kappa= 0.9376 +- 0.0074  | Recall mel= 0.9779 | bcc= 0.9645 | scc= 0.8794
+  448 px                             Kappa= 0.9320 +- 0.0076  | Recall mel= 0.9749 | bcc= 0.9625 | scc= 0.8688
+
+EfficientNet-B0:
+  Original                           Kappa= 0.9419 +- 0.0062  | Recall mel= 0.9725 | bcc= 0.9732 | scc= 0.9043   <-- FINAL
+  LR x0.5                            Kappa= 0.9296 +- 0.0058  | Recall mel= 0.9695 | bcc= 0.9632 | scc= 0.8865
+  LR x2                              Kappa= 0.9431 +- 0.0014  | Recall mel= 0.9784 | bcc= 0.9759 | scc= 0.8582
+  448 px                             Kappa= 0.9372 +- 0.0020  | Recall mel= 0.9725 | bcc= 0.9679 | scc= 0.8972
+
+====================================================================================================
+5. ENSEMBLES Y TTA (validacion oficial)
+  TTA = 8 vistas (4 rotaciones x volteo) | Swin=Swin-T, ViT=ViT-S/16 (ultima mitad), B0=EfficientNet-B0
+====================================================================================================
+  Swin + ViT + B0 TTA                Kappa= 0.9712 +- 0.0030  | Recall mel= 0.9897 | bcc= 0.9819 | scc= 0.9539   <-- ELEGIDO
+  Swin + ViT + B0                    Kappa= 0.9688 +- 0.0049  | Recall mel= 0.9872 | bcc= 0.9826 | scc= 0.9504
+  ViT + B0 TTA                       Kappa= 0.9651 +- 0.0035  | Recall mel= 0.9857 | bcc= 0.9826 | scc= 0.9326
+  Swin + ViT TTA                     Kappa= 0.9637 +- 0.0036  | Recall mel= 0.9857 | bcc= 0.9786 | scc= 0.9433
+  Swin + B0 TTA                      Kappa= 0.9632 +- 0.0028  | Recall mel= 0.9828 | bcc= 0.9806 | scc= 0.9504
+  Swin TTA                           Kappa= 0.9600 +- 0.0054  | Recall mel= 0.9789 | bcc= 0.9799 | scc= 0.9574
+  Swin                               Kappa= 0.9599 +- 0.0078  | Recall mel= 0.9813 | bcc= 0.9793 | scc= 0.9433
+  Swin + ViT                         Kappa= 0.9585 +- 0.0041  | Recall mel= 0.9823 | bcc= 0.9786 | scc= 0.9291
+  Swin + B0                          Kappa= 0.9584 +- 0.0008  | Recall mel= 0.9823 | bcc= 0.9793 | scc= 0.9255
+  ViT + B0                           Kappa= 0.9565 +- 0.0046  | Recall mel= 0.9813 | bcc= 0.9806 | scc= 0.9113
+  ViT TTA                            Kappa= 0.9503 +- 0.0057  | Recall mel= 0.9818 | bcc= 0.9766 | scc= 0.8830
+  ViT                                Kappa= 0.9499 +- 0.0054  | Recall mel= 0.9789 | bcc= 0.9799 | scc= 0.8830
+  B0 TTA                             Kappa= 0.9499 +- 0.0058  | Recall mel= 0.9759 | bcc= 0.9793 | scc= 0.9078
+  B0                                 Kappa= 0.9423 +- 0.0068  | Recall mel= 0.9730 | bcc= 0.9732 | scc= 0.9043
+
+====================================================================================================
+6. VALIDACION CRUZADA - 5 folds sobre train + val (6352 imagenes, 470 scc)
+  Cada imagen se predice con modelos que no la han visto | Pesos de la ultima epoca | Kappa = media +- desviacion de folds
+====================================================================================================
+  Swin + ViT + B0 TTA                Kappa= 0.9459 +- 0.0078  | Recall mel= 0.9820 | bcc= 0.9803 | scc= 0.8298 | folds 0.9358 - 0.9545   <-- ELEGIDO
+  Swin TTA                           Kappa= 0.9358 +- 0.0108  | Recall mel= 0.9761 | bcc= 0.9719 | scc= 0.8404 | folds 0.9205 - 0.9487
+  Swin                               Kappa= 0.9341 +- 0.0109  | Recall mel= 0.9767 | bcc= 0.9691 | scc= 0.8383 | folds 0.9205 - 0.9502
+  ViT TTA                            Kappa= 0.9300 +- 0.0071  | Recall mel= 0.9773 | bcc= 0.9675 | scc= 0.8128 | folds 0.9202 - 0.9387
+  B0 TTA                             Kappa= 0.9268 +- 0.0157  | Recall mel= 0.9767 | bcc= 0.9763 | scc= 0.7489 | folds 0.9139 - 0.9530
+  ViT                                Kappa= 0.9234 +- 0.0061  | Recall mel= 0.9743 | bcc= 0.9663 | scc= 0.7915 | folds 0.9145 - 0.9315
+  B0                                 Kappa= 0.9202 +- 0.0108  | Recall mel= 0.9746 | bcc= 0.9719 | scc= 0.7383 | folds 0.9054 - 0.9357
+
+Peso de scc = 1.5 en la decision final (sistema elegido, kappa sobre todas las imagenes; peso elegido en 4 folds y evaluado en el 5o):
+  Sin peso                           Kappa= 0.9459            | Recall mel= 0.9820 | bcc= 0.9803 | scc= 0.8298 | scc acertadas 390 de 470 | falsas scc 20
+  Con peso                           Kappa= 0.9471            | Recall mel= 0.9805 | bcc= 0.9779 | scc= 0.8617 | scc acertadas 405 de 470 | falsas scc 31   <-- FINAL
+
+  La validacion oficial (0.9712) es optimista: se uso para tomar todas las decisiones y solo tiene 94 imagenes de scc.
+  Resultado esperado en test: el de la validacion cruzada (kappa 0.947, recall scc 0.862).
+
+====================================================================================================
+MODELO FINAL - Reentrenado con train + val (6352 imagenes) y prediccion del test (2121 imagenes)
+  Sistema: promedio de Swin + ViT + B0 con TTA y peso 1.5 para scc | 20 epocas
+====================================================================================================
+  Proporcion clases train+val (real)     mel= 0.534 | bcc= 0.392 | scc= 0.074
+  Proporcion clases test (predicha)      mel= 0.533 | bcc= 0.394 | scc= 0.073
+
+Ficheros de entrega (results/multiclass/final/):
+  multiclass_test_predictions.csv  (con el nombre de cada imagen)   0 = mel, 1 = bcc, 2 = scc
+  multiclass_test_submission.csv   (una etiqueta por linea, sin cabecera)
