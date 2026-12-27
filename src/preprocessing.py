@@ -74,7 +74,11 @@ def shades_of_gray(img, p=6):
     return np.clip(f / (illum * np.sqrt(3)), 0, 255).astype(np.uint8)
 
 
-VARIANTS = ["pre", "nohair", "raw"]
+VARIANTS = ["pre", "nohair", "nohair_hr", "raw"]
+
+# "nohair_hr": same as "nohair" but keeps more of the original pixels. Inside the halo, the 1024x1024 images have
+# ~470-810 px of usable side (median ~630), which "nohair" shrinks to 450. 576 keeps most of that real detail.
+HR_RESIZING_DIM = 576
 
 
 def make_variant(img, variant, params=PREPROCESSING_PARAMS):
@@ -84,9 +88,10 @@ def make_variant(img, variant, params=PREPROCESSING_PARAMS):
     valid = get_valid_mask(img)
     if has_vignette(valid):
         img = crop_inside_halo(img, valid)
-    img = resize_and_center_crop(img, params["resizing_dim"])
+    size = HR_RESIZING_DIM if variant == "nohair_hr" else params["resizing_dim"]
+    img = resize_and_center_crop(img, size)
     if variant == "pre":
         img = remove_hair(img, params["kernel_size"], params["threshold"], params["min_length"], params["max_width"])
-    elif variant != "nohair":
+    elif variant not in ("nohair", "nohair_hr"):
         raise ValueError(f"unknown variant {variant}, choose from {VARIANTS}")
     return shades_of_gray(img)

@@ -14,6 +14,7 @@ import torch
 from src.config import TASKS
 from src.data import GpuLoader
 from src.models import create_model, model_data_config
+from src.train import amp_dtype
 
 # (number of 90-degree rotations, horizontal flip) for the 8 D4 views; view 0 = original image
 D4_VIEWS = [(k, f) for f in (False, True) for k in range(4)]
@@ -52,7 +53,7 @@ def predict_views(run_dir, split="val", views=D4_VIEWS, batch_size=64):
     for x, _ in loader:
         per_view = []
         for k, flip in views:
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with torch.autocast("cuda", dtype=amp_dtype()):
                 logits = model(_view(x, k, flip).contiguous(memory_format=torch.channels_last))
             per_view.append(logits.float().softmax(1))
         out.append(torch.stack(per_view, 1).cpu())

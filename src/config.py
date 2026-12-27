@@ -60,5 +60,7 @@ TIMM_NAMES = {
     "efficientnet_b3": "efficientnet_b3.ra2_in1k",
     "convnext_t":      "convnext_tiny.fb_in22k_ft_in1k",
     "swin_t":          "swin_tiny_patch4_window7_224.ms_in22k_ft_in1k",
+    "swin_s": "swin_small_patch4_window7_224.ms_in22k_ft_in1k",
+    "swin_b384": "swin_base_patch4_window12_384.ms_in22k_ft_in1k",  # native 384 px, 12x12 windows
     "dinov2_s14":      "vit_small_patch14_dinov2.lvd142m",       # self-supervised (LVD-142M), no ImageNet labels
 }

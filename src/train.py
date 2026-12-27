@@ -10,6 +10,7 @@ Base recipe (Step 1):
     every epoch logged
 """
 import json
+import os
 import math
 import time
 from dataclasses import dataclass, asdict, field
@@ -26,7 +27,14 @@ from src.data import GpuLoader
 from src.models import create_model, model_data_config, param_groups, count_params, apply_freeze, set_train_mode
 
 
-VRAM_FRACTION = 0.9
+# share of GPU memory this process may use: 0.9 by default, VRAM_FRACTION=0.5 on the shared server
+VRAM_FRACTION = float(os.environ.get("VRAM_FRACTION", 0.9))
+
+
+def amp_dtype():
+    """bf16 where the GPU supports it natively (Ampere and newer); fp16 + loss scaling on older GPUs
+    (Turing / Volta: RTX 2070, TITAN V), which have no native bf16."""
+    return torch.bfloat16 if torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16
 
 
 @dataclass
@@ -178,7 +186,7 @@ def predict(model, loader):
     model.eval()
     probs = []
     for x, _ in loader:
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast("cuda", dtype=amp_dtype()):
             logits = model(x)
         probs.append(logits.float().softmax(1).cpu())
     return torch.cat(probs).numpy()
@@ -233,6 +241,8 @@ def train(cfg: TrainConfig, verbose=True):
     else:
         raise ValueError(f"unknown optimizer {cfg.optimizer}")
     mix_rng = np.random.default_rng(cfg.seed)
+    dtype = amp_dtype()
+    scaler = torch.amp.GradScaler("cuda", enabled=(dtype == torch.float16))  # does nothing with bf16
     steps_per_epoch = len(train_dl)
     total_steps = cfg.epochs * steps_per_epoch
     scheduler = torch.optim.lr_scheduler.LambdaLR(
@@ -257,15 +267,16 @@ def train(cfg: TrainConfig, verbose=True):
             loss = 0.0
             x, ya, yb, lam = mix_batch(x, y, cfg, mix_rng)
             for xc, yac, ybc in zip(x.chunk(cfg.accum_steps), ya.chunk(cfg.accum_steps), yb.chunk(cfg.accum_steps)):
-                with torch.autocast("cuda", dtype=torch.bfloat16):
+                with torch.autocast("cuda", dtype=dtype):
                     out = step_fn(xc)
                     loss_c = criterion(out, yac) if lam == 1.0 else lam * criterion(out, yac) + (1 - lam) * criterion(out, ybc)
                     loss_c = loss_c / cfg.accum_steps
-                loss_c.backward()
+                scaler.scale(loss_c).backward()
                 loss = loss + loss_c.detach()
                 # with mixup / cutmix the target is the label that dominates the mixed image
                 n_correct += (out.detach().argmax(1) == (yac if lam >= 0.5 else ybc)).sum()
-            optimizer.step()
+            scaler.step(optimizer)
+            scaler.update()
             scheduler.step()
             loss_sum += loss.detach() * x.size(0)     # stays on GPU: no sync every step
             n_seen += x.size(0)
