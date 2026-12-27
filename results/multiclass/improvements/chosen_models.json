@@ -1,0 +1,8 @@
+{
+  "models": [
+    "swin_t",
+    "vit_s16",
+    "efficientnet_b0"
+  ],
+  "system": "Swin-T + ViT-S/16 (last half) + EfficientNet-B0"
+}

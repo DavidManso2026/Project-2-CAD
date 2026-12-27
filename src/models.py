@@ -59,6 +59,8 @@ _PARTIAL = {
     "vit_s16":         {"partial_33": [f"blocks.{i}." for i in range(8, 12)],
                         "partial_50": [f"blocks.{i}." for i in range(6, 12)]},
 }
+for _d in (_HEADS, _TOPS, _PARTIAL):
+    _d["vit_s16_384"] = _d["vit_s16"]          # same architecture, weights fine-tuned at 384 px
 FREEZE_STRATEGIES = ["frozen", "partial_33", "partial_50", "full", "full_difflr"]
 
 

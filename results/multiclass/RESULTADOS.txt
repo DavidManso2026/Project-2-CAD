@@ -105,6 +105,23 @@ Peso de scc = 1.5 en la decision final (sistema elegido, kappa sobre todas las i
   Resultado esperado en test: el de la validacion cruzada (kappa 0.947, recall scc 0.862).
 
 ====================================================================================================
+7. INTENTOS DE MEJORA (no adoptados)
+  Misma validacion cruzada de 5 folds, con TTA | Diferencia en puntos de kappa frente al sistema final, media +- desviacion de folds
+  Se adopta solo si sube al menos 0.3 pts y mas que su desviacion
+====================================================================================================
+Modelos con pesos ya ajustados a 384 px (1 semilla, sin peso de scc; las 2 mejores de 7 combinaciones):
+  Swin-B 384 + ViT 384 + B0                   Kappa= 0.9496 | Recall mel= 0.9838 | bcc= 0.9835 | scc= 0.8277 | +0.37 +- 0.68
+  Swin-B 384 + ViT 384 + B0 + ConvNeXt-T 384  Kappa= 0.9490 | Recall mel= 0.9829 | bcc= 0.9835 | scc= 0.8298 | +0.31 +- 0.47
+  Swin + ViT + B0 (sistema final)             Kappa= 0.9459 | Recall mel= 0.9820 | bcc= 0.9803 | scc= 0.8298
+
+Promedio de 3 semillas (con peso de scc 1.5):
+  Sistema final, 1 semilla                    Kappa= 0.9471 | Recall mel= 0.9805 | bcc= 0.9779 | scc= 0.8617 | 186 errores   <-- SE MANTIENE
+  Mismos modelos, 3 semillas                  Kappa= 0.9474 | Recall mel= 0.9817 | bcc= 0.9771 | scc= 0.8596 | 185 errores | +0.03 +- 0.12
+  Las 3 semillas por separado (sin peso) dan 0.9459, 0.9453 y 0.9450: el resultado es estable.
+
+  El CSV de results/multiclass/improvements/ es del sistema descartado; el de entrega es el de results/multiclass/final/.
+
+====================================================================================================
 MODELO FINAL - Reentrenado con train + val (6352 imagenes) y prediccion del test (2121 imagenes)
   Sistema: promedio de Swin + ViT + B0 con TTA y peso 1.5 para scc | 20 epocas
 ====================================================================================================

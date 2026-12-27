@@ -61,4 +61,8 @@ TIMM_NAMES = {
     "convnext_t":      "convnext_tiny.fb_in22k_ft_in1k",
     "swin_t":          "swin_tiny_patch4_window7_224.ms_in22k_ft_in1k",
     "dinov2_s14":      "vit_small_patch14_dinov2.lvd142m",       # self-supervised (LVD-142M), no ImageNet labels
+    # Same families with ImageNet weights already fine-tuned at 384 px (multiclass challenge)
+    "vit_s16_384":     "vit_small_patch16_384.augreg_in21k_ft_in1k",
+    "convnext_t_384":  "convnext_tiny.fb_in22k_ft_in1k_384",
+    "swin_b_384":      "swin_base_patch4_window12_384.ms_in22k_ft_in1k",
 }

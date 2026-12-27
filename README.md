@@ -17,6 +17,9 @@ Fine-tuned ImageNet backbones (timm, PyTorch) for two challenges:
 TTA: average of 8 views of each image (4 rotations x flip). In the binary challenge the cross-validation trains for 40 epochs,
 while the submitted models use the 20-epoch recipe (0.941 in the nested cross-validation on the validation set).
 
+Tried afterwards in the multiclass challenge and not adopted: averaging 3 seeds (kappa 0.9474 vs 0.9471, +0.03 ± 0.12 points) and
+backbones with weights fine-tuned at 384 px (at best +0.37 ± 0.68 points, 1 seed). The gain is smaller than its variation between folds.
+
 Files to submit: `results/binary/final/binary_test_submission.csv` and `results/multiclass/final/multiclass_test_submission.csv`.
 
 ## Setup
@@ -49,6 +52,7 @@ Files to submit: `results/binary/final/binary_test_submission.csv` and `results/
 | `3_ranking_tuning` | Ranking of architectures and tuning of the top 3 |
 | `4_ensemble_cross_validation` | Ensembles, TTA, cross-validation and final training |
 | `5_test_prediction` | Test prediction and submission file |
+| `6_improvements` | Attempts to improve the final system: weights fine-tuned at 384 px and 3 seeds (not adopted) |
 
 ## Structure
 

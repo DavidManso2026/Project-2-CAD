@@ -1,0 +1,9 @@
+"System (with TTA, 1 seed)",Kappa,Recall mel,Recall bcc,Recall scc,Δ kappa,Folds won,Chosen
+Swin-B 384 + ViT-S/16 384 (last half) + EfficientNet-B0,0.9496,0.9838,0.9835,0.8277,+0.37 ± 0.68,3 of 5,
+Swin-B 384 + ViT-S/16 384 (last half) + EfficientNet-B0 + ConvNeXt-T 384,0.9490,0.9829,0.9835,0.8298,+0.31 ± 0.47,4 of 5,
+Swin-T + ViT-S/16 384 (last half) + EfficientNet-B0 + ConvNeXt-T 384,0.9487,0.9829,0.9823,0.8340,+0.28 ± 0.53,3 of 5,
+Swin-B 384 + ViT-S/16 (last half) + EfficientNet-B0 + ConvNeXt-T 384,0.9481,0.9817,0.9831,0.8340,+0.23 ± 0.33,3 of 5,
+Swin-T + ViT-S/16 384 (last half) + EfficientNet-B0,0.9476,0.9823,0.9815,0.8340,+0.17 ± 0.43,4 of 5,
+Swin-B 384 + ViT-S/16 (last half) + EfficientNet-B0,0.9467,0.9829,0.9815,0.8234,+0.08 ± 0.30,3 of 5,
+Swin-T + ViT-S/16 (last half) + EfficientNet-B0 + ConvNeXt-T 384,0.9461,0.9820,0.9799,0.8340,+0.03 ± 0.21,2 of 5,
+Swin-T + ViT-S/16 (last half) + EfficientNet-B0,0.9459,0.9820,0.9803,0.8298,,current,✓

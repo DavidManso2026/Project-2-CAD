@@ -1,0 +1,28 @@
+{
+  "system": "Swin-T + ViT-S/16 (last half) + EfficientNet-B0",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "tta": true,
+  "scc_weight": 1.5,
+  "cv": {
+    "kappa": 0.9474024946306788,
+    "recall_mel": 0.9817163078737835,
+    "recall_bcc": 0.9771176234443998,
+    "recall_scc": 0.8595744680851064
+  },
+  "cv_current": {
+    "kappa": 0.9471479527364902,
+    "recall_mel": 0.9805367148333825,
+    "recall_bcc": 0.9779205138498595,
+    "recall_scc": 0.8617021276595744
+  },
+  "delta_kappa_points": 0.025637456297427086,
+  "delta_std": 0.12074645601424377,
+  "folds_won": 3,
+  "passes_rule": false,
+  "improves": true,
+  "kappa_without_choice": 0.9462857880207887
+}
