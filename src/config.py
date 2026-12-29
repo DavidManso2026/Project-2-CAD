@@ -64,3 +64,12 @@ TIMM_NAMES = {
     "swin_b384": "swin_base_patch4_window12_384.ms_in22k_ft_in1k",  # native 384 px, 12x12 windows
     "dinov2_s14":      "vit_small_patch14_dinov2.lvd142m",       # self-supervised (LVD-142M), no ImageNet labels
 }
+
+# ---------------------------------------------------------------------------
+# 8 diagnoses of the binary dataset (file-name prefixes), used to train the multiclass task with finer labels.
+# mel/bcc/scc come first with the same indices as the multiclass task, so the first 3 outputs answer the multiclass task.
+# ---------------------------------------------------------------------------
+DIAG8_CLASS_NAMES = ["mel", "bcc", "scc", "nev", "bkl", "ack", "def", "vac"]
+TASKS["diag8"] = dict(dir=BINARY_DIR, preproc_dir=BINARY_PREPROC_DIR, gt_csv=BINARY_GT_CSV,
+                      class_folders=BINARY_CLASS_FOLDERS, class_names=DIAG8_CLASS_NAMES,
+                      results_dir=MULTICLASS_RESULTS_DIR, select_metric="kappa")

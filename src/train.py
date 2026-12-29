@@ -177,6 +177,11 @@ def multiclass_metrics(y_true, probs, class_names):
 def compute_metrics(task, y_true, probs):
     if task == "binary":
         return binary_metrics(y_true, probs[:, 1])
+    if task == "diag8":
+        # trained on 8 diagnoses, evaluated on mel/bcc/scc: keep their outputs (columns 0-2) and renormalise
+        p3 = probs[:, :3].astype(np.float64)
+        m = multiclass_metrics(y_true, p3 / p3.sum(1, keepdims=True), TASKS["multiclass"]["class_names"])
+        return {**m, **{f"recall_{c}": float("nan") for c in TASKS["diag8"]["class_names"][3:]}}
     return multiclass_metrics(y_true, probs.astype(np.float64), TASKS[task]["class_names"])
 
 
